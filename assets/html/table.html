@@ -1,0 +1,47 @@
+<!-- ============ TABLE ============ -->
+<div class="tabpane" id="tab-table">
+  <section>
+    <p class="eyebrow">Second screen</p>
+    <button id="btnInstall" class="wide" style="display:none;margin-bottom:6px">Install as app</button>
+    <button id="btnTable" class="wide">Open table view</button>
+    <label class="field"><span>Monitor diagonal</span><input id="diagIn" type="number" min="10" step="0.5" value="27"></label>
+    <label class="field"><span>Pixels per inch</span><input id="dpiIn" type="number" min="20" step="0.25" value="96"></label>
+    <label class="field"><span>Detected resolution</span><span id="tableRes" style="font-family:var(--mono);font-size:11px;color:var(--text)">—</span></label>
+    <label class="field"><span>Coverage</span><span id="tableInfo" style="font-family:var(--mono);font-size:11px;color:var(--text)">not open</span></label>
+    <button id="btnTestGrid" class="wide" style="margin-top:4px">Check grid on table</button>
+  </section>
+  <section>
+    <p class="eyebrow fold">Map scale</p>
+    <label class="field"><span>Square (px)</span><input id="gridPx" type="number" min="4" step="1" value="50"></label>
+    <label class="field"><span>Equals</span><span><input id="unitVal" type="number" min="0.1" step="0.5" value="5" style="width:52px">
+      <input id="unitName" type="text" value="ft" style="width:56px"></span></label>
+    <button id="btnCalibrate" class="wide">Calibrate by dragging <kbd>K</kbd></button>
+    <label class="field"><span>Grid origin</span><span>
+      <input id="gridOx" type="number" step="1" value="0" style="width:52px" title="Horizontal offset in pixels">
+      <input id="gridOy" type="number" step="1" value="0" style="width:52px" title="Vertical offset in pixels"></span></label>
+    <label class="field" style="display:block"><span>Distance rule</span>
+      <select id="ruleSel" class="wide">
+        <option value="euclid">Euclidean (true)</option>
+        <option value="cheb" selected>D&amp;D 5e — diagonal = 1</option>
+        <option value="alt">Alternating 5-10-5</option>
+      </select></label>
+    <label class="field"><span>Show grid</span><input id="showGrid" type="checkbox"></label>
+  </section>
+  <section>
+    <p class="eyebrow fold">Framing</p>
+    <div class="grid2">
+      <button id="btnFrame">Move framing <kbd>E</kbd></button>
+      <button id="btnCenterTable">Center here</button>
+    </div>
+    <label class="field"><span>Show frame on my screen</span><input id="showFrame" type="checkbox" checked></label>
+    <p class="hint">Arrows: one pixel. <kbd>Shift</kbd>+arrow: a full square.</p>
+  </section>
+  <section>
+    <p class="eyebrow fold">Table image</p>
+    <label class="field"><span>Brightness</span><span id="brLbl" style="font-family:var(--mono);font-size:11px">100%</span></label>
+    <input id="brIn" type="range" min="30" max="120" value="100">
+    <label class="field"><span>Contrast</span><span id="coLbl" style="font-family:var(--mono);font-size:11px">100%</span></label>
+    <input id="coIn" type="range" min="60" max="150" value="100">
+    <label class="field"><span>Images fill screen</span><input id="galCover" type="checkbox"></label>
+  </section>
+</div>

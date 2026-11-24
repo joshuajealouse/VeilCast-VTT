@@ -1,0 +1,57 @@
+<!-- ============ LIBRARY ============ -->
+<div class="tabpane on" id="tab-lib">
+  <section>
+    <p class="eyebrow fold">Scenes</p>
+    <div class="grid2">
+      <label class="filebtn" for="fileMap">Add maps</label>
+      <input id="fileMap" type="file" accept="image/*,.uvtt,.dd2vtt,.df2vtt" multiple hidden>
+      <label class="filebtn" for="fileArt">Add images</label>
+      <input id="fileArt" type="file" accept="image/*" multiple hidden>
+    </div>
+    <input id="librarySearch" type="text" placeholder="Search scenes…" style="width:100%;margin-top:8px">
+    <button id="btnBlack" class="wide" style="margin-top:6px">Black screen <kbd>B</kbd></button>
+    <div class="grid2" style="margin-top:6px">
+      <button id="btnRename" class="ghost">Rename</button>
+      <button id="btnDuplicateScene" class="ghost">Duplicate scene</button>
+    </div>
+    <button id="btnWipe" class="wide ghost" style="margin-top:6px">Clear library</button>
+    <p class="hint" id="space" style="margin-top:9px">—</p>
+    <div class="lib" id="library"></div>
+    <div id="tray" style="display:none;margin-top:9px;padding:9px;border-radius:6px;
+      background:rgba(90,210,232,.08);border:1px solid rgba(90,210,232,.25)">
+      <p style="margin:0 0 7px;font-size:12px" id="trayName">—</p>
+      <button id="trayShow" class="wide">Show on table</button>
+    </div>
+    <p class="hint" id="libHint">Maps keep their calibration, fog and effects. Images display full screen. Click to send to the table, right-click to remove.</p>
+  </section>
+  <section>
+    <p class="eyebrow">Session</p>
+    <div class="grid2">
+      <button id="btnSave">Export backup</button>
+      <label class="filebtn" for="fileSes">Import backup</label>
+      <input id="fileSes" type="file" accept="application/json" hidden>
+    </div>
+    <p class="hint">The library saves itself on this device: close and reopen and everything is where you left it. Backups are for safekeeping or moving to another computer.</p>
+    <p class="hint"><kbd>H</kbd> hides this panel. <kbd>Tab</kbd> switches to the next scene. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes strokes and fog alike.</p>
+  </section>
+  <section>
+    <p class="eyebrow fold">About</p>
+    <p class="hint" style="margin-top:0">
+      <b style="color:var(--text)">VeilCast VTT</b> — free and open source.<br>
+      <a href="https://github.com/cr-lolo/VeilCast-VTT" target="_blank" rel="noopener"
+         style="color:var(--measure)">Source code and updates</a><br>
+      <a href="https://ko-fi.com/daredain" target="_blank" rel="noopener"
+         style="color:var(--fog)">Support the project ☕</a>
+    </p>
+    <p class="hint" style="margin-top:9px;opacity:.7">
+      Animated effects by <a href="https://jb2a.com" target="_blank" rel="noopener"
+      style="color:var(--muted)">JB2A — Jules &amp; Ben's Animated Assets</a>,
+      licensed CC BY-NC-SA 4.0. Condition icons from
+      <a href="https://game-icons.net" target="_blank" rel="noopener"
+      style="color:var(--muted)">game-icons.net</a>.
+    </p>
+    <p class="hint" style="margin-top:12px">
+      <a href="https://groupfinder.gg/library/veilcast-vtt" target="_blank" rel="noopener" style="display:inline-block;"><img src="https://groupfinder.gg/images/badges/gf-badge-red.svg" alt="Groupfinder" width="200" height="55" style="width:200px;height:55px;border:0;display:block;"></a>
+    </p>
+  </section>
+</div>

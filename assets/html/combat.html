@@ -1,0 +1,49 @@
+<!-- ============ COMBAT ============ -->
+<div class="tabpane" id="tab-combat">
+  <section>
+    <p class="eyebrow fold">Campaign players</p>
+    <div id="playerList"></div>
+    <p class="hint" id="playerHint">No characters yet. Their hit points live here: whatever happens in combat updates them directly.</p>
+    <div class="grid2" style="margin-top:8px">
+      <button id="btnAddPlayer">Add player</button>
+      <button id="btnAllToCombat">All to combat</button>
+    </div>
+    <button id="btnLongRest" class="wide" style="margin-top:6px">Long rest</button>
+    <button id="btnUndoLongRest" class="wide ghost" style="margin-top:6px;display:none">Undo long rest</button>
+  </section>
+  <section>
+    <p class="eyebrow fold">Initiative order</p>
+    <div id="initiativeList"></div>
+    <p class="hint" id="initiativeHint">No combatants yet. Add the characters and the enemies so the order shows up on the table.</p>
+    <button id="btnAddCombatant" class="wide" style="margin-top:9px">Add combatant</button>
+    <div class="grid2" style="margin-top:6px">
+      <button id="btnNextTurn">Next turn <kbd>T</kbd></button>
+      <button id="btnMulti">Apply to several</button>
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <button id="btnUndoDamage" class="ghost">Undo application</button>
+      <button id="btnClearInitiative" class="ghost">Clear</button>
+    </div>
+    <p class="hint">Tap a row to open its damage panel. With it open: number = damage, <kbd>+</kbd>n = healing, <kbd>t</kbd>n = temp HP, <kbd>Enter</kbd> applies.</p>
+  </section>
+  <section>
+    <p class="eyebrow fold">Table display</p>
+    <label class="field"><span>Show initiative</span><input id="iniShow" type="checkbox" checked></label>
+    <label class="field" style="display:block"><span>Corner</span>
+      <select id="iniCorner" class="wide">
+        <option value="tr" selected>Top right</option>
+        <option value="tl">Top left</option>
+        <option value="br">Bottom right</option>
+        <option value="bl">Bottom left</option>
+      </select></label>
+    <label class="field"><span>Size</span><span id="iniSizeLbl" style="font-family:var(--mono);font-size:11px">100%</span></label>
+    <input id="iniSize" type="range" min="60" max="180" value="100">
+    <label class="field" style="display:block"><span>Health bars on table</span>
+      <select id="iniHp" class="wide">
+        <option value="none">None</option>
+        <option value="pj" selected>Player characters only</option>
+        <option value="all">All combatants</option>
+      </select></label>
+    <p class="hint">The table shows initiative position, name and conditions. Enemy health bars stay hidden unless you choose to show them.</p>
+  </section>
+</div>
