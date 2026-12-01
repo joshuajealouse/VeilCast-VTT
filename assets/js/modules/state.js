@@ -24,7 +24,7 @@ export const S = {
   fogOpacity:0.5,
   fxPreset:EFFECTS[0], animSel:null, fxGeo:'circle', fxAlpha:1, fxBlend:'normal', wallW:1,
   sel:null, selMulti:[], selTokens:[], pinning:null, clipboard:[], redo:[], anchor:null,
-  theme:'ember', ui:1,
+  theme:'ember', ui:1, pointerColor:null,
   ini:{list:[], turnId:null, selId:null, mode:'dmg', entry:null, undo:[],
        show:true, corner:'tr', scale:1, hpMode:'pj'},
   pointers:new Map(), pinch:null, spaceDown:false, selDown:false, panning:null, drawing:null,

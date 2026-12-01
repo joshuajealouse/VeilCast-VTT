@@ -25,6 +25,7 @@
     --frame:#7FA860;        --frame-rgb:127,168,96;
     --frame-soft:#D6E8C6;
     --point:#F0C860;        --point-rgb:240,200,96;
+    --point-accent:#F0C860;
     --ring:#FFFFFF;         --ring-rgb:255,255,255;
     --shadow-rgb:0,0,0;
     --panel-w:344px;
@@ -63,6 +64,7 @@
     --frame:#8BE07A;        --frame-rgb:139,224,122;
     --frame-soft:#DBF5D3;
     --point:#FFD86B;        --point-rgb:255,216,107;
+    --point-accent:#FFD86B;
     --ring:#FFFFFF;       --ring-rgb:255,255,255;       /* active token ring */
     --panel-3:#0D131C;                                 /* bottom of panel gradient */
     --panel-hover:#20293B; --line-hover:#3A4A66;       /* button hover state */
@@ -95,6 +97,7 @@
     --frame:#3F6B2A;        --frame-rgb:63,107,42;
     --frame-soft:#27431A;
     --point:#8A6410;        --point-rgb:138,100,16;
+    --point-accent:#8A6410;
     --ring:#241E16;         --ring-rgb:36,30,22;
     /* Brown rather than black shadow: the same alpha is much lighter on cream. */
     --shadow-rgb:120,105,80;

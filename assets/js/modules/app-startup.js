@@ -26,6 +26,7 @@ export async function startApp({
     previousState=await loadAppState();
     if(previousState&&Array.isArray(previousState.collapsedSections))
       S.collapsedSections=previousState.collapsedSections;
+    if(previousState&&previousState.pointerColor)S.pointerColor=previousState.pointerColor;
     if(previousState&&previousState.theme)applyTheme(previousState.theme);
     if(previousState&&previousState.ui)applyUI(previousState.ui);
   }

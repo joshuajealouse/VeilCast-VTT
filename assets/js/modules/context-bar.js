@@ -1,5 +1,5 @@
 export function createContextBar({
-  $, S, CAT, COLORS, EFFECTS, cv, snapFor, walls, segCount, segmentsOf,
+  $, S, CAT, COLORS, EFFECTS, PAL, setPointerColor, resetPointerColor, cv, snapFor, walls, segCount, segmentsOf,
   clearSelectedWalls, clearSelection, closeMapMenu, cancelPinning,
   hideReadout, shapeLabel, renderTokenSelector, renderCatalog, draw
 }) {
@@ -73,7 +73,7 @@ export function createContextBar({
     const t=S.tool;
     const show={
       measure:MEASURE_TOOLS.includes(t),effect:t==='effect',fog:t==='fog',sel:t==='sel',
-      calibrate:t==='calibrate',occlusion:t==='occlusion',token:t==='token',
+      calibrate:t==='calibrate',occlusion:t==='occlusion',token:t==='token',pointer:t==='pointer',
       clear:MEASURE_TOOLS.includes(t)
     };
     for(const k in show)$('grp-'+k).classList.toggle('on',show[k]);
@@ -141,7 +141,7 @@ export function createContextBar({
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on',p.id==='tab-'+b.dataset.tab));
-    if(['frame','occlusion','token','calibrate','anchor'].includes(S.tool))setTool('pan');
+    if(['frame','occlusion','token','calibrate','anchor','pointer'].includes(S.tool))setTool('pan');
     else{clearSelection();clearSelectedWalls();S.wallDraft=null;syncCtxBar();draw();}
   });
 
@@ -165,6 +165,11 @@ export function createContextBar({
     };
     chipBox.appendChild(b);
   });
+
+  const pointerColor=$('pointerColor');
+  pointerColor.value=PAL.point;
+  pointerColor.oninput=e=>setPointerColor(e.currentTarget.value);
+  $('resetPointerColor').onclick=resetPointerColor;
 
   for(const id of ['measureShape','fxGeo','fogShape'])segment(id);
 

@@ -72,7 +72,7 @@ const THEMES = [
 const themeController=createThemeController({
   $,S,T,PAL,THEMES,touchState,resize:()=>resize(),tableOpen,draw
 });
-const {applyTheme,applyUI}=themeController;
+const {applyTheme,applyUI,setPointerColor,resetPointerColor}=themeController;
 
 /* These are not theme tokens. The rule colors are chosen by the director for each
    measurement; effect colors describe the effect, and token colors distinguish players.
@@ -190,7 +190,7 @@ function renderCatalog(){ effectCatalog.render(); }
 let wallSystem;
 let pinningController;
 const contextBar = createContextBar({
-  $, S, CAT: effectCatalog.catalog, COLORS, EFFECTS, cv,
+  $, S, CAT: effectCatalog.catalog, COLORS, EFFECTS, PAL, setPointerColor, resetPointerColor, cv,
   snapFor,
   walls:(...args)=>wallSystem.walls(...args),
   segCount:(...args)=>wallSystem.segCount(...args),

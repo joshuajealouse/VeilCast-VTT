@@ -96,7 +96,7 @@ async function saveState(){
   await dbPut('state', {id:'app', campaignId:CAMP.id, ini:S.ini, active:sc()?sc().id:null,
     fx:{favorites:CAT.favorites, recent:CAT.recent, animationsActive:CAT.animationsActive},
     tableTokens:S.tableTokens, collapsedSections:S.collapsedSections||[], stepsNever:!!S.stepsNever,
-    snap:S.snap, theme:S.theme||'ember', ui:S.ui||1,
+    snap:S.snap, theme:S.theme||'ember', ui:S.ui||1, pointerColor:S.pointerColor||null,
     table:{dpi:T.dpi, diag:parseFloat($('diagIn').value)||27, cover:T.cover,
           bright:T.bright, contrast:T.contrast, hpMode:S.ini.hpMode,
           diagonalCalibrated:!!T.diagonalCalibrated, tableIsOpen:!!T.tableIsOpen}});

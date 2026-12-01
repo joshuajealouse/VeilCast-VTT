@@ -15,6 +15,23 @@ export function createThemeController({
       const value=cs.getPropertyValue('--'+name).trim();
       if(value)PAL[camel(name)]=value;
     }
+    if(S.pointerColor)PAL.point=S.pointerColor;
+    const pointerColor=$('pointerColor');
+    if(pointerColor)pointerColor.value=PAL.point;
+  }
+
+  function setPointerColor(color){
+    S.pointerColor=color;
+    PAL.point=color;
+    touchState();
+    draw();
+  }
+
+  function resetPointerColor(){
+    S.pointerColor=null;
+    readPalette();
+    touchState();
+    draw();
   }
 
   function drawTableTheme(){
@@ -46,5 +63,5 @@ export function createThemeController({
   }
 
   readPalette();
-  return {readPalette,applyUI,applyTheme,drawTableTheme};
+  return {readPalette,applyUI,applyTheme,drawTableTheme,setPointerColor,resetPointerColor};
 }
