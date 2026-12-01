@@ -75,6 +75,65 @@ test('imports a map image into the scene library and displays it', async ({ page
   expect(errors).toEqual([]);
 });
 
+test('rotates selected maps and images and preserves their orientation', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.goto('/');
+  await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 20;
+    canvas.height = 10;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#e0603c';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  const buffer = Buffer.from(image, 'base64');
+
+  await page.locator('#fileMap').setInputFiles({
+    name: 'rotated-map.png', mimeType: 'image/png', buffer
+  });
+  await expect(page.locator('#brandInfo')).toContainText('20×10');
+  await expect(page.locator('#btnRotateRight')).toBeEnabled();
+  await page.locator('#btnRotateRight').click();
+  await expect(page.locator('#brandInfo')).toContainText('10×20');
+
+  await page.locator('#fileArt').setInputFiles({
+    name: 'rotated-art.png', mimeType: 'image/png', buffer
+  });
+  await page.locator('#library button[title="rotated-art.png"]').click();
+  await expect(page.locator('#tray')).toHaveCSS('display', 'block');
+  await page.locator('#library button[title="rotated-map.png"]').click();
+  await expect(page.locator('#tray')).toHaveCSS('display', 'none');
+  await page.locator('#btnRotateRight').click();
+  await expect(page.locator('#brandInfo')).toContainText('20×10');
+  await page.locator('#library button[title="rotated-art.png"]').click();
+  await page.locator('#btnRotateRight').click();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#btnSave').click();
+  const download = await downloadPromise;
+  const backup = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(backup.scenes).toEqual(expect.arrayContaining([
+    expect.objectContaining({ name: 'rotated-map.png', rotation: 180, w: 20, h: 10 }),
+    expect.objectContaining({ name: 'rotated-art.png', rotation: 90, w: 10, h: 20 })
+  ]));
+
+  await page.locator('#fileSes').setInputFiles({
+    name: 'rotated-backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup))
+  });
+  await expect(page.locator('#selectedCampaign option')).toHaveCount(2);
+  await expect(page.locator('#brandInfo')).toContainText('20×10');
+
+  await page.reload();
+  await expect(page.locator('#brandInfo')).toContainText('20×10');
+  expect(errors).toEqual([]);
+});
+
 test('long rest restores a character and can be undone', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#selectedCampaign option')).toHaveCount(1);

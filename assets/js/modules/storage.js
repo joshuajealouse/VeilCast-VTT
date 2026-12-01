@@ -119,6 +119,10 @@ export class StorageRepository {
   migrateSceneRecord(record) {
     if (!record || typeof record !== 'object') return record;
     const result = { ...record };
+    const rotation = Number(result.rotation);
+    result.rotation = Number.isFinite(rotation) && rotation % 90 === 0
+      ? ((rotation % 360) + 360) % 360
+      : 0;
     const legacyKeys = [
       ['camp', 'campaignId'], ['orden', 'order'], ['fogModo', 'fogMode'], ['ambiente', 'environment']
     ];

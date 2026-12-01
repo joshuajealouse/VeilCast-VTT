@@ -1,4 +1,4 @@
-export function createBackupTools({ $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, players, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, renderInitiativeList, flush, renderLibrary, selectScene, draw, setInitiativeId }) {
+export function createBackupTools({ $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, players, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, releaseScene, renderInitiativeList, flush, renderLibrary, selectScene, draw, setInitiativeId }) {
 /* The library is stored automatically in the browser. Export it to move everything to
    another computer or keep an offline backup. */
 const blobToDataURL = b => new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(b); });
@@ -11,7 +11,7 @@ $('btnSave').onclick=async ()=>{
     const img=await dbGet('blobs', s.id+':img');
     const fog=await dbGet('blobs', s.id+':fog');
     scenes.push({
-      type:s.type, name:s.name, w:s.w, h:s.h, cal:s.cal, center:s.center, shapes:s.shapes,
+      type:s.type, name:s.name, w:s.w, h:s.h, rotation:s.rotation||0, cal:s.cal, center:s.center, shapes:s.shapes,
       walls:s.walls||[], tokens:s.tokens||{}, fogMode:s.fogMode||'manual',
       img: img ? await blobToDataURL(img.blob) : null,
       fog: fog ? await blobToDataURL(fog.blob) : null
@@ -57,12 +57,16 @@ $('fileSes').onchange=e=>{
       const file = new File([blob], sd.name||'scene.png', {type:blob.type||'image/png'});
       const importedScene = await addSceneFile(file, sd.type||'map');
       if(!importedScene) continue;
+      importedScene.rotation=sd.rotation||0;
+      if(sd.w)importedScene.w=sd.w;
+      if(sd.h)importedScene.h=sd.h;
       if(sd.cal) importedScene.cal=sd.cal;
       if(sd.center) importedScene.center=sd.center;
       if(sd.shapes) importedScene.shapes=sd.shapes;
       if(sd.walls) importedScene.walls=sd.walls;
       if(sd.tokens) importedScene.tokens=sd.tokens;
       if(sd.fogMode) importedScene.fogMode=sd.fogMode;
+      releaseScene(importedScene);
       await saveSceneMeta(importedScene);
       if(sd.fog && DB.ok){
         const fb=await dataURLToBlob(sd.fog);

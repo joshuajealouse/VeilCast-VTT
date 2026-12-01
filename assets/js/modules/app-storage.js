@@ -55,6 +55,19 @@ function scaleCanvas(src, w, h, maxSide){
   cn.getContext('2d').drawImage(src,0,0,cn.width,cn.height);
   return cn;
 }
+function rotateImageQuarter(src,w,h){
+  const cn=document.createElement('canvas');
+  cn.width=h; cn.height=w;
+  const ctx=cn.getContext('2d');
+  ctx.translate(h,0); ctx.rotate(Math.PI/2);
+  ctx.drawImage(src,0,0,w,h);
+  return cn;
+}
+function normalizeRotation(rotation){
+  const value=Number(rotation);
+  if(!Number.isFinite(value) || value%90!==0) return 0;
+  return ((value%360)+360)%360;
+}
 
 const MAX_SIDE = 4096;   // maximum resolution stored for a map
 const MAX_THUMBNAIL = 320;    // library thumbnail side length
@@ -65,6 +78,7 @@ async function saveSceneMeta(s){
   if(!DB.ok || !s) return;
   await dbPut('scenes', {
     id:s.id, campaignId:s.campaignId, order:s.order, type:s.type, name:s.name, w:s.w, h:s.h,
+    rotation:normalizeRotation(s.rotation),
     thumb:s.thumb, cal:s.cal, center:s.center, shapes:s.shapes,
     walls:s.walls||[], tokens:s.tokens||{}, fogMode:s.fogMode||'manual',
     lights:s.lights||[], environment:s.environment||null, updated:Date.now()
@@ -144,6 +158,14 @@ async function loadScene(s){
     s.img = await loadImage(rec.blob);
     s.w = s.img.width || s.img.naturalWidth;
     s.h = s.img.height || s.img.naturalHeight;
+    const rotation=normalizeRotation(s.rotation);
+    s.rotation=rotation;
+    for(let i=0;i<rotation/90;i++){
+      const rotated=rotateImageQuarter(s.img,s.w,s.h);
+      if(s.img.__url) URL.revokeObjectURL(s.img.__url);
+      s.img=rotated;
+      [s.w,s.h]=[s.h,s.w];
+    }
     if(s.type==='map'){
       createFog(s);
       const fog = await dbGet('blobs', s.id+':fog');
@@ -184,5 +206,5 @@ async function updateSpacing(){
   }catch(err){}
 }
 
-  return { storage, DB, dbOpen, dbPut, dbGet, dbDel, dbAll, migrateCampaignRecord, migrateSceneRecord, migrateStateRecord, migrateCombatant, loadAppState, loadCampaignState, blobFromCanvas, loadImage, loadBitmap, scaleCanvas, MAX_SIDE, MAX_THUMBNAIL, MAX_FOG, saveSceneMeta, createFog, saveFog, saveState, saveNotice, flush, loadScene, releaseScene, releaseOthers, updateSpacing };
+  return { storage, DB, dbOpen, dbPut, dbGet, dbDel, dbAll, migrateCampaignRecord, migrateSceneRecord, migrateStateRecord, migrateCombatant, loadAppState, loadCampaignState, blobFromCanvas, loadImage, loadBitmap, scaleCanvas, rotateImageQuarter, normalizeRotation, MAX_SIDE, MAX_THUMBNAIL, MAX_FOG, saveSceneMeta, createFog, saveFog, saveState, saveNotice, flush, loadScene, releaseScene, releaseOthers, updateSpacing };
 }

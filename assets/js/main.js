@@ -314,14 +314,14 @@ const appStorage = createAppStorage({
   saveCampaign:()=>campaignSystem.saveCampaign()
 });
 const { storage, DB, dbOpen, dbPut, dbGet, dbDel, dbAll, migrateCampaignRecord, migrateSceneRecord, migrateStateRecord, migrateCombatant, loadAppState, loadCampaignState,
-  blobFromCanvas, loadImage, loadBitmap, scaleCanvas, MAX_SIDE, MAX_THUMBNAIL, MAX_FOG, saveSceneMeta, createFog, saveFog, saveState, saveNotice, flush, loadScene, releaseScene, releaseOthers, updateSpacing } = appStorage;
+  blobFromCanvas, loadImage, loadBitmap, scaleCanvas, rotateImageQuarter, normalizeRotation, MAX_SIDE, MAX_THUMBNAIL, MAX_FOG, saveSceneMeta, createFog, saveFog, saveState, saveNotice, flush, loadScene, releaseScene, releaseOthers, updateSpacing } = appStorage;
 
 const sceneLibrary = createSceneLibrary({
-  $, S, CAMP, LIB, DB, T, loadBitmap, scaleCanvas, blobFromCanvas, MAX_SIDE, MAX_THUMBNAIL, dbPut, dbDel, saveSceneMeta, updateSpacing, flush,
+  $, S, CAMP, LIB, DB, T, loadBitmap, scaleCanvas, blobFromCanvas, rotateImageQuarter, normalizeRotation, createFog, saveFog, MAX_SIDE, MAX_THUMBNAIL, MAX_FOG, dbPut, dbDel, saveSceneMeta, updateSpacing, flush,
   clearSelection, clearSelectedWalls:wallSystem.clearSelectedWalls, loadScene, releaseOthers, clearAnimations, setBlack, fitView, renderFxList, syncCtxBar:(...args)=>syncCtxBar(...args), touchState, touchScene, requestConfirm, draw, renderSteps, fogMode, cal, sc, toast
 });
 const { addSceneFile, selectScene, reorderScene, renderLibrary, chooseImage, renderTray, showImage, hideImage, sceneOverlay, updateNoticeOverlay,
-  deleteScene, renameScene, syncSceneInputs } = sceneLibrary;
+  deleteScene, renameScene, syncSceneInputs, rotateScene } = sceneLibrary;
 let importUVTT;
 importUVTT=createUvttImport({
   $,toast,addSceneFile,saveSceneMeta,syncSceneInputs,renderLibrary,
@@ -329,7 +329,7 @@ importUVTT=createUvttImport({
 }).importUVTT;
 bindLibraryTab({
   $, S, CAMP, LIB, T, DB, dbGet, dbPut, dbDel, saveSceneMeta, sc, renderLibrary, selectScene,
-  renameScene, addSceneFile, importUVTT, showImage, hideImage, releaseScene, draw,
+  renameScene, rotateScene, addSceneFile, importUVTT, showImage, hideImage, releaseScene, draw,
   setBlack, requestConfirm, toast
 });
 bindEffectsTab({
@@ -483,7 +483,7 @@ fogController.bind();
 
 
 createBackupTools({
-  $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, players, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, renderInitiativeList, flush, renderLibrary, selectScene, draw,
+  $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, players, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, releaseScene, renderInitiativeList, flush, renderLibrary, selectScene, draw,
   setInitiativeId:value=>{iniUid=value;}
 });
 

@@ -1,5 +1,6 @@
-export function createSceneLibrary({ $, S, CAMP, LIB, DB, T, loadBitmap, scaleCanvas, blobFromCanvas, MAX_SIDE, MAX_THUMBNAIL, dbPut, dbDel, saveSceneMeta, updateSpacing, flush, clearSelection, clearSelectedWalls, loadScene, releaseOthers, clearAnimations, setBlack, fitView, renderFxList, syncCtxBar, touchState, touchScene, requestConfirm, draw, renderSteps, fogMode, cal, sc, toast }) {
+export function createSceneLibrary({ $, S, CAMP, LIB, DB, T, loadBitmap, scaleCanvas, blobFromCanvas, rotateImageQuarter, normalizeRotation, createFog, saveFog, MAX_SIDE, MAX_THUMBNAIL, MAX_FOG, dbPut, dbDel, saveSceneMeta, updateSpacing, flush, clearSelection, clearSelectedWalls, loadScene, releaseOthers, clearAnimations, setBlack, fitView, renderFxList, syncCtxBar, touchState, touchScene, requestConfirm, draw, renderSteps, fogMode, cal, sc, toast }) {
 let uid=1;
+let rotating=false;
 
 /* Add a scene from a file: store its binary data, generate a thumbnail, and resize
    images that are too large for the screen. */
@@ -22,6 +23,7 @@ async function addSceneFile(file, type){
     const id = 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     const s = {
       id, campaignId:CAMP.id, order:LIB.scenes.length, type, name:file.name, w:W, h:H,
+      rotation:0,
       thumb, cal:{gridPx:50,unitVal:5,unitName:'ft',rule:'cheb'},
       shapes:[], walls:[], tokens:{}, fogMode:'manual', center:{x:W/2,y:H/2},
       img:null, ready:false
@@ -42,6 +44,7 @@ async function addSceneFile(file, type){
 async function selectScene(i){
   if(i<0 || i>=LIB.scenes.length) return;
   if(LIB.scenes[i].type==='image'){ chooseImage(LIB.scenes[i]); return; }
+  if(LIB.imgSel){ LIB.imgSel=null; renderTray(); }
   await flush();     // do not leave changes from the previous scene unsaved
   LIB.idx=i; clearSelection(); S.draft=null; S.lasso=null; S.history=[];
   S.wallDraft=null; clearSelectedWalls(); S.tokenSel=null;
@@ -77,6 +80,9 @@ async function reorderScene(origin, destination){
 
 function renderLibrary(){
   const g=$('library'); g.innerHTML='';
+  const rotateTarget=selectedImage()||sc();
+  $('btnRotateLeft').disabled=!rotateTarget;
+  $('btnRotateRight').disabled=!rotateTarget;
   const q=(LIB.filter||'').trim().toLowerCase();
   LIB.scenes.forEach((s,i)=>{
     if(s.campaignId && s.campaignId!==CAMP.id) return;
@@ -119,6 +125,10 @@ function chooseImage(s){
   LIB.imgSel = (LIB.imgSel===s) ? null : s;
   renderLibrary(); renderTray();
 }
+function selectedImage(){
+  const s=LIB.imgSel;
+  return s&&LIB.scenes.includes(s)&&(!s.campaignId||s.campaignId===CAMP.id)?s:null;
+}
 function renderTray(){
   const b=$('tray');
   const s=LIB.imgSel;
@@ -147,12 +157,114 @@ function updateNoticeOverlay(){
   $('overlayName').textContent = s.name.replace(/\.[^.]+$/,'').slice(0,34);
 }
 
+function rotatePoint(p,height){
+  if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){
+    const x=p.x;
+    p.x=height-p.y;
+    p.y=x;
+  }
+}
+function releaseBitmap(bitmap){
+  if(bitmap&&bitmap.close)bitmap.close();
+  else if(bitmap&&bitmap.__url)URL.revokeObjectURL(bitmap.__url);
+}
+function rotateSceneData(s,oldH){
+  const seen=new Set();
+  const rotate=point=>{
+    if(point&&!seen.has(point)){seen.add(point);rotatePoint(point,oldH);}
+  };
+  const rotateObject=object=>{
+    if(!object)return;
+    rotate(object.a);
+    rotate(object.b);
+    if(Array.isArray(object.pts))object.pts.forEach(rotate);
+    if(Number.isFinite(object.x)&&Number.isFinite(object.y))rotate(object);
+  };
+  (s.shapes||[]).forEach(rotateObject);
+  (s.walls||[]).forEach(rotateObject);
+  Object.values(s.tokens||{}).forEach(rotateObject);
+  (s.lights||[]).forEach(rotateObject);
+  rotate(s.center);
+  const grid=s.cal&&s.cal.gridPx;
+  if(grid){
+    const ox=s.cal.ox||0,oy=s.cal.oy||0;
+    s.cal.ox=((oldH-oy)%grid+grid)%grid;
+    s.cal.oy=((ox%grid)+grid)%grid;
+  }
+}
+async function rotateScene(direction){
+  if(rotating)return;
+  const s=selectedImage()||sc();
+  if(!s)return;
+  rotating=true;
+  $('btnRotateLeft').disabled=true;
+  $('btnRotateRight').disabled=true;
+  const turns=direction<0?3:1;
+  try{
+    let thumb=null;
+    if(s.thumb){
+      let bitmap=await loadBitmap(s.thumb);
+      let w=bitmap.width||bitmap.naturalWidth,h=bitmap.height||bitmap.naturalHeight;
+      for(let i=0;i<turns;i++){
+        const rotated=rotateImageQuarter(bitmap,w,h);
+        releaseBitmap(bitmap);
+        bitmap=rotated;
+        [w,h]=[h,w];
+      }
+      thumb=await blobFromCanvas(bitmap,'image/webp',0.8);
+      if(!thumb)throw new Error('Could not rotate the library thumbnail.');
+    }
+
+    for(let i=0;i<turns;i++){
+      const oldW=s.w,oldH=s.h;
+      if(s.ready&&s.img){
+        const rotated=rotateImageQuarter(s.img,oldW,oldH);
+        releaseBitmap(s.img);s.img=rotated;
+      }
+      if(s.type==='map'){
+        rotateSceneData(s,oldH);
+        s.w=oldH;s.h=oldW;
+        if(s.fogCv){
+          const previousFog=s.fogCv;
+          createFog(s);
+          const f=Math.min(1,MAX_FOG/Math.max(s.w,s.h));
+          s.fogCtx.setTransform(f,0,0,f,0,0);
+          s.fogCtx.translate(oldH,0);s.fogCtx.rotate(Math.PI/2);
+          s.fogCtx.drawImage(previousFog,0,0,oldW,oldH);
+        }
+      }else{
+        s.w=oldH;s.h=oldW;
+      }
+      s.rotation=(normalizeRotation(s.rotation)+90)%360;
+    }
+    if(thumb){
+      if(s.thumbUrl)URL.revokeObjectURL(s.thumbUrl);
+      s.thumb=thumb;s.thumbUrl=null;
+    }
+    await saveSceneMeta(s);
+    if(s.type==='map')await saveFog(s);
+    if(sc()===s)$('brandInfo').textContent=s.name.replace(/\.[^.]+$/,'').slice(0,28)+' · '+s.w+'×'+s.h;
+    renderTray();draw();
+  }catch(err){
+    console.error('Could not rotate scene:',err);
+    toast('Could not rotate "'+s.name+'".');
+  }finally{
+    rotating=false;
+    renderLibrary();
+  }
+}
+
 async function deleteScene(i){
   const s=LIB.scenes[i]; if(!s) return;
   if(!await requestConfirm('Remove scene',
       '"'+s.name+'" will be removed from the library, along with its fog and effects. This cannot be undone.',
       'Remove', true)) return;
   if(s.thumbUrl) URL.revokeObjectURL(s.thumbUrl);
+  if(LIB.imgSel===s){
+    LIB.imgSel=null;
+    if(T.overlay===s.id)hideImage();
+    else renderTray();
+  }
   releaseScene(s);
   LIB.scenes.splice(i,1);
   if(DB.ok){ await dbDel('scenes',s.id); await dbDel('blobs',s.id+':img'); await dbDel('blobs',s.id+':fog'); }
@@ -182,5 +294,5 @@ function syncSceneInputs(){
   $('fogMode').value = fogMode();
 }
 
-  return { addSceneFile, selectScene, reorderScene, renderLibrary, chooseImage, renderTray, showImage, hideImage, sceneOverlay, updateNoticeOverlay, deleteScene, renameScene, syncSceneInputs };
+  return { addSceneFile, selectScene, reorderScene, renderLibrary, chooseImage, renderTray, showImage, hideImage, sceneOverlay, updateNoticeOverlay, deleteScene, renameScene, syncSceneInputs, rotateScene };
 }

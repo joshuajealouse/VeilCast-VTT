@@ -1,6 +1,6 @@
 export function bindLibraryTab({
   $, S, CAMP, LIB, T, DB, dbGet, dbPut, dbDel, saveSceneMeta, sc, renderLibrary, selectScene,
-  renameScene, addSceneFile, importUVTT, showImage, hideImage, releaseScene, setBlack, draw,
+  renameScene, rotateScene, addSceneFile, importUVTT, showImage, hideImage, releaseScene, setBlack, draw,
   requestConfirm, toast
 }) {
   async function importFiles(files, type) {
@@ -17,6 +17,8 @@ export function bindLibraryTab({
   $('fileMap').onchange = e => { importFiles(e.target.files, 'map'); e.target.value = ''; };
   $('fileArt').onchange = e => { importFiles(e.target.files, 'image'); e.target.value = ''; };
   $('btnRename').onclick = renameScene;
+  $('btnRotateLeft').onclick = () => rotateScene(-1);
+  $('btnRotateRight').onclick = () => rotateScene(1);
   $('btnBlack').onclick = () => setBlack(!T.black);
   $('librarySearch').oninput = e => { LIB.filter = e.target.value; renderLibrary(); };
   $('btnDuplicateScene').onclick = async () => {
@@ -28,6 +30,7 @@ export function bindLibraryTab({
     const duplicatedScene = {
       id, campaignId: CAMP.id, order: LIB.scenes.length, type: source.type,
       name: source.name.replace(/\.[^.]+$/, '') + ' (copy)', w: source.w, h: source.h,
+      rotation: source.rotation || 0,
       thumb: source.thumb, cal: {...source.cal}, center: {...source.center}, shapes: [],
       walls: JSON.parse(JSON.stringify(source.walls || [])), tokens: {},
       lights: JSON.parse(JSON.stringify(source.lights || [])),
