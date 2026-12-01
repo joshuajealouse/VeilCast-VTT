@@ -44,13 +44,15 @@ export function bindTableTab({ $, S, T, sc, s2w, touchState, touchScene, renderS
     draw();
   };
   $('btnFrame').onclick = () => { S.tool === 'frame' ? setTool('pan') : setTool('frame'); };
-  $('btnCenterTable').onclick = () => {
+  const centerHere = () => {
     const scene = sc();
     if (!scene || scene.type !== 'map') return;
     scene.center = s2w({x: innerWidth / 2, y: innerHeight / 2});
     touchScene();
     draw();
   };
+  $('btnCenterTable').onclick = centerHere;
+  $('btnCenterHere').onclick = centerHere;
   $('showFrame').onchange = e => { S.showFrame = e.target.checked; draw(); };
   $('brIn').oninput = e => {
     T.bright = e.target.value / 100;

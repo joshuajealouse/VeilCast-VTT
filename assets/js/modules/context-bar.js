@@ -72,7 +72,7 @@ export function createContextBar({
   function syncCtxBar(){
     const t=S.tool;
     const show={
-      measure:MEASURE_TOOLS.includes(t),effect:t==='effect',fog:t==='fog',sel:t==='sel',
+      pan:t==='pan',measure:MEASURE_TOOLS.includes(t),effect:t==='effect',fog:t==='fog',sel:t==='sel',
       calibrate:t==='calibrate',occlusion:t==='occlusion',token:t==='token',pointer:t==='pointer',
       clear:MEASURE_TOOLS.includes(t)
     };

@@ -19,6 +19,20 @@ test('starts without runtime errors and switches between tabs', async ({ page })
   expect(errors).toEqual([]);
 });
 
+test('shows center here for pan and controls for selection', async ({ page }) => {
+  await page.goto('/');
+
+  const contextBar = page.locator('#ctxbar');
+  await expect(contextBar).not.toHaveClass(/empty/);
+  await expect(page.locator('#grp-pan')).toBeVisible();
+  await expect(page.locator('#btnCenterHere')).toBeVisible();
+  await page.locator('#btnCenterHere').click();
+
+  await page.locator('#rail button[data-tool="sel"]').click();
+  await expect(page.locator('#grp-sel')).toBeVisible();
+  await expect(page.locator('#btnDelete')).toBeVisible();
+});
+
 test('duplicates an enemy as an independent, undoable combatant', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
