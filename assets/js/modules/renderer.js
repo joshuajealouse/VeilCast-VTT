@@ -1,4 +1,17 @@
-export function createRenderer({ $, cv, ctx, S, T, PAL, sc, isMap, cal, shapes, players, tokenOf, dist, w2s, shapePath, FILLED, bbox, shapeLabel, patTile, videoFrame, drawAnim, drawWalls, drawLights, drawVision, drawTokens, tableScale, tableOpen, drawTable, turnIdx, conditionIcon, dprMain }) {
+export function createRenderer({ $, cv, ctx, S, T, PAL, sc, isMap, cal, shapes, players, tokenOf, dist, w2s, shapePath, FILLED, bbox, shapeLabel, patTile, videoFrame, drawAnim, drawWalls, drawVision, drawTokens, tableScale, tableOpen, drawTable, turnIdx, conditionIcon, dprMain }) {
+function drawLights(c,view,dpr){
+  const s=sc();if(!s||!s.lights||!s.lights.length||!S.showLights)return;
+  c.save();c.setTransform(dpr*view.k,0,0,dpr*view.k,dpr*view.x,dpr*view.y);
+  for(const light of s.lights){
+    const col='#'+String(light.color).slice(-6);
+    c.beginPath();c.arc(light.x,light.y,Math.max(light.range,4),0,Math.PI*2);
+    c.strokeStyle=col+'44';c.lineWidth=1.2/view.k;
+    c.setLineDash([6/view.k,5/view.k]);c.stroke();c.setLineDash([]);
+    c.beginPath();c.arc(light.x,light.y,(cal().gridPx||50)*0.12,0,Math.PI*2);
+    c.fillStyle=col+'CC';c.fill();
+  }
+  c.restore();c.setTransform(dpr,0,0,dpr,0,0);
+}
 function renderScene(c, view, W, H, dpr, o){
   c.setTransform(dpr,0,0,dpr,0,0);
   c.clearRect(0,0,W,H);
@@ -136,7 +149,10 @@ function drawShape(c,view,dpr,s,isDraft,o){
   c.restore();
   c.setTransform(dpr,0,0,dpr,0,0);
 }
-
+function roundRect(c,x,y,w,h,r){
+  c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
 function drawLabels(c,view,dpr,o){
   const s=sc(); if(!s) return;
   c.setTransform(dpr,0,0,dpr,0,0);
@@ -156,10 +172,7 @@ function drawLabels(c,view,dpr,o){
     c.fillText(t,x,y);
   }
 }
-function roundRect(c,x,y,w,h,r){
-  c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
-  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
-}
+
 function drawHandles(c,view,dpr){
   const s=S.sel; if(!s) return;
   c.setTransform(dpr,0,0,dpr,0,0);
@@ -236,7 +249,7 @@ function drawAnchors(c,view,dpr){
   if(!pairs.length) return;
   c.save();
   c.setTransform(dpr*view.k,0,0,dpr*view.k, dpr*view.x, dpr*view.y);
-  c.strokeStyle=PAL.point; c.lineWidth=1.4/view.k;
+  c.strokeStyle=PAL.pointAccent; c.lineWidth=1.4/view.k;
   c.setLineDash([3/view.k,4/view.k]);
   for(const [t,sh] of pairs){
     c.beginPath(); c.moveTo(t.x,t.y); c.lineTo(sh.a.x,sh.a.y); c.stroke();
@@ -248,7 +261,7 @@ function drawAnchors(c,view,dpr){
 function drawAnchor(c,view,dpr){
   c.setTransform(dpr,0,0,dpr,0,0);
   const p=w2s(S.anchor,view);
-  c.save(); c.strokeStyle=PAL.point; c.lineWidth=1.8; c.setLineDash([4,3]);
+  c.save(); c.strokeStyle=PAL.pointAccent; c.lineWidth=1.8; c.setLineDash([4,3]);
   c.beginPath(); c.arc(p.x,p.y,9,0,Math.PI*2); c.stroke(); c.setLineDash([]);
   c.beginPath(); c.moveTo(p.x-13,p.y); c.lineTo(p.x+13,p.y); c.moveTo(p.x,p.y-13); c.lineTo(p.x,p.y+13); c.stroke();
   c.restore();
@@ -355,7 +368,7 @@ function drawInitiative(c,W,H,dpr){
     if(m.conditions && m.conditions.length){
       const size=u*0.7;
       m.conditions.slice().reverse().forEach((id,j)=>{
-        const col = id==='concentration' ? PAL.point : PAL.fog;
+        const col = id==='concentration' ? PAL.pointAccent : PAL.fog;
         const ic = conditionIcon(id, col, Math.max(24, Math.round(size*2)));
         if(!ic) return;
         const ix=iconRight-size-(j*(size+u*0.16));

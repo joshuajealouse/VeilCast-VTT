@@ -86,6 +86,9 @@ The HTML markup and styles are separate from app code, which is organized as nat
 JavaScript modules under `assets/js/`. The same relative asset paths work on GitHub Pages,
 including when the project is hosted from a repository subpath.
 
+For a control-flow and subsystem diagram of the composition root, see
+[`assets/js/MAIN_JS_FLOW.md`](assets/js/MAIN_JS_FLOW.md).
+
 To run a local copy, serve the repository root over HTTP (for example, with
 `npx serve .`) and open the local address. ES modules and browser storage do not work
 reliably when opening `index.html` directly from disk.
