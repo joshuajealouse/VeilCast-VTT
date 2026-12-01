@@ -189,6 +189,15 @@ function renderInitiativeList(){
 
     const ed=document.createElement('button'); ed.className='ed'; ed.textContent='✎'; ed.title='Edit';
     ed.onclick=ev=>{ ev.stopPropagation(); openCombatant(m); };
+    const dup=document.createElement('button'); dup.className='dup'; dup.textContent='⧉'; dup.title='Duplicate';
+    dup.onclick=ev=>{
+      ev.stopPropagation();
+      pushIniUndo();
+      const copy={...m, id:newInitiativeId(), conditions:[...(m.conditions||[])], saves:[...(m.saves||[])]};
+      S.ini.list.splice(i+1,0,copy);
+      renderInitiativeList(); draw();
+      toast(m.name+' duplicated. Ctrl+Z to undo.');
+    };
     const del=document.createElement('button'); del.className='x'; del.textContent='×'; del.title='Remove';
     del.onclick=ev=>{
       ev.stopPropagation();
@@ -202,7 +211,7 @@ function renderInitiativeList(){
       toast(m.name+' removed. Ctrl+Z to bring them back.');
     };
     row.onclick=()=>{ S.ini.selId = (S.ini.selId===m.id) ? null : m.id; clearEntry(); renderInitiativeList(); };
-    row.append(pos,iv,dot,nm,bar,hp,ed,del);
+    row.append(pos,iv,dot,nm,bar,hp,ed,dup,del);
     box.appendChild(row);
     if(m.id===S.ini.selId) box.appendChild(buildStrip(m));
   });

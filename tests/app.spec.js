@@ -19,6 +19,56 @@ test('starts without runtime errors and switches between tabs', async ({ page })
   expect(errors).toEqual([]);
 });
 
+test('duplicates an enemy as an independent, undoable combatant', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
+  await page.locator('#tabs [data-tab="combat"]').click();
+
+  await page.locator('#btnAddCombatant').click();
+  await page.locator('#mdName').fill('Lurker');
+  await page.locator('#mdInit').fill('12');
+  await page.locator('#mdHp').fill('9');
+  await page.locator('#mdMax').fill('9');
+  await page.locator('#mdSave').click();
+
+  const rows = page.locator('#initiativeList .ini');
+  await expect(rows).toHaveCount(1);
+  await rows.locator('[title="Duplicate"]').click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0).locator('.hp')).toHaveText('9/9');
+  await expect(rows.nth(1).locator('.hp')).toHaveText('9/9');
+
+  await rows.nth(1).click();
+  await page.locator('#initiativeList .strip .apply input').fill('3');
+  await page.locator('#initiativeList .strip .apply button').click();
+  await expect(rows.nth(0).locator('.hp')).toHaveText('9/9');
+  await expect(rows.nth(1).locator('.hp')).toHaveText('6/9');
+
+  await page.locator('#btnUndoDamage').click();
+  await expect(rows.nth(1).locator('.hp')).toHaveText('9/9');
+  await page.locator('#btnUndoDamage').click();
+  await expect(rows).toHaveCount(1);
+});
+
+test('offers duplication for every combatant type', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
+  await page.locator('#tabs [data-tab="combat"]').click();
+
+  const rows = page.locator('#initiativeList .ini');
+  for (const [type, name] of [['enemy', 'Bandit'], ['pj', 'Hero'], ['ally', 'Guide']]) {
+    await page.locator('#btnAddCombatant').click();
+    await page.locator('#mdName').fill(name);
+    await page.locator(`#mdSeg button[data-type="${type}"]`).click();
+    await page.locator('#mdSave').click();
+
+    const matchingRows = rows.filter({ hasText: name });
+    await expect(matchingRows).toHaveCount(1);
+    await matchingRows.locator('[title="Duplicate"]').click();
+    await expect(matchingRows).toHaveCount(2);
+  }
+});
+
 test('applies damage to temporary HP first and undo restores combat state', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

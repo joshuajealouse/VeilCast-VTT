@@ -225,11 +225,13 @@
   .ini .hp{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
   /* Edit and remove were adjacent 20×18px targets, and remove required no confirmation.
      Increase both to the minimum pointer target and separate the destructive action. */
-  .ini .ed,.ini .x{min-width:26px;height:26px;padding:0;flex:none;display:flex;
+  .ini .ed,.ini .dup,.ini .x{min-width:26px;height:26px;padding:0;flex:none;display:flex;
     align-items:center;justify-content:center;
     background:transparent;border-color:transparent;color:var(--muted)}
   .ini .x{font-size:14px;margin-left:5px}
   .ini .x:hover{color:var(--danger);border-color:var(--line)}
+  .ini .dup{font-size:13px}
+  .ini .dup:hover{color:var(--text);border-color:var(--line)}
   .ini.turn{background:rgba(var(--measure-rgb),.13);box-shadow:inset 2px 0 0 var(--measure)}
   .ini.turn .nm{font-weight:600}
   .ini.down .nm{opacity:.5;text-decoration:line-through}
