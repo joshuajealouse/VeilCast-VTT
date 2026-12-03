@@ -239,13 +239,6 @@ function saveEnemy(){
   };
   if(enemyTarget){
     Object.assign(enemyTarget,data);
-    S.ini.list.forEach(m=>{
-      if(m.eid===enemyTarget.id){
-        m.hp=data.hp;
-        m.hpMax=data.hp;
-      }
-    });
-    renumberEnemyCopies(enemyTarget);
   } else {
     enemies().push({
       id:'e'+(enemyUid++)+Date.now().toString(36),
@@ -279,11 +272,9 @@ function renderEnemies(){
     del.onclick=async ev=>{
       ev.stopPropagation();
       if(!await requestConfirm('Remove enemy',
-          j.name+' will be removed from this campaign and from the current initiative.',
+          j.name+' will be removed from this campaign. Existing initiative entries will remain.',
           'Remove', true)) return;
       list.splice(i,1);
-      S.ini.list=S.ini.list.filter(m=>m.eid!==j.id);
-      renumberEnemyCopies(j);
       touchCampaign(); renderEnemies(); renderInitiativeList(); draw();
     };
     row.append(dot,nm,hp,add,ed,del);
@@ -291,13 +282,6 @@ function renderEnemies(){
     box.appendChild(row);
   });
   $('enemyHint').style.display=list.length?'none':'block';
-}
-
-function renumberEnemyCopies(j){
-  const copies=S.ini.list.filter(m=>m.eid===j.id);
-  copies.forEach((m,i)=>{
-    m.name=i===0 ? j.name : j.name+' '+(i+1);
-  });
 }
 
 function nextEnemyName(j){

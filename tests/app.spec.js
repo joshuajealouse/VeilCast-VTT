@@ -64,6 +64,39 @@ test('duplicates an enemy as an independent, undoable combatant', async ({ page 
   await expect(rows).toHaveCount(1);
 });
 
+test('enemy library edits and deletion do not change initiative entries', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
+  await page.locator('#tabs [data-tab="combat"]').click();
+  await page.evaluate(() => document.getElementById('btnAddEnemy').click());
+  await expect(page.locator('#enemy')).not.toHaveClass(/hide/);
+  await page.locator('#enemyName').fill('Goblin');
+  await page.locator('#enemyHp').fill('8');
+  await page.locator('#enemySave').click();
+
+  const libraryEnemy = page.locator('#enemyList .ini');
+  await expect(libraryEnemy).toContainText('Goblin');
+  await page.evaluate(() => document.querySelector('#enemyList [title="Add to combat"]').click());
+
+  const initiativeEnemy = page.locator('#initiativeList .ini');
+  await expect(initiativeEnemy).toContainText('Goblin');
+  await expect(initiativeEnemy.locator('.hp')).toHaveText('8/8');
+
+  await page.evaluate(() => document.querySelector('#enemyList [title="Edit enemy"]').click());
+  await page.locator('#enemyName').fill('Ogre');
+  await page.locator('#enemyHp').fill('20');
+  await page.locator('#enemySave').click();
+  await expect(libraryEnemy).toContainText('Ogre');
+  await expect(initiativeEnemy).toContainText('Goblin');
+  await expect(initiativeEnemy.locator('.hp')).toHaveText('8/8');
+
+  await page.evaluate(() => document.querySelector('#enemyList [title="Delete enemy"]').click());
+  await page.locator('#dcAceptar').click();
+  await expect(page.locator('#enemyList .ini')).toHaveCount(0);
+  await expect(initiativeEnemy).toContainText('Goblin');
+  await expect(initiativeEnemy.locator('.hp')).toHaveText('8/8');
+});
+
 test('offers duplication for every combatant type', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
