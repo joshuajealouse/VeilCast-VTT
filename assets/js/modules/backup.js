@@ -1,10 +1,10 @@
-export function createBackupTools({ $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, players, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, releaseScene, renderInitiativeList, flush, renderLibrary, selectScene, draw, setInitiativeId }) {
+export function createBackupTools({ $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, renderEnemies, players, enemies, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, releaseScene, renderInitiativeList, flush, renderLibrary, selectScene, draw, setInitiativeId }) {
 /* The library is stored automatically in the browser. Export it to move everything to
    another computer or keep an offline backup. */
 const blobToDataURL = b => new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(b); });
 
 $('btnSave').onclick=async ()=>{
-  if(!campaignScenes().length && !players().length){ toast('This campaign is empty.'); return; }
+  if(!campaignScenes().length && !players().length && !enemies().length){ toast('This campaign is empty.'); return; }
   toast('Preparing backup…');
   const scenes=[];
   for(const s of campaignScenes()){
@@ -18,7 +18,7 @@ $('btnSave').onclick=async ()=>{
     });
   }
   const c=activeCampaign();
-  const data={ v:6, campaign:{name:c?c.name:'Campaign', players:players()},
+  const data={ v:6, campaign:{name:c?c.name:'Campaign', players:players(), enemies:enemies()},
     ini:S.ini, idx:LIB.idx,
     table:{dpi:T.dpi, diag:parseFloat($('diagIn').value)||27, cover:T.cover,
            bright:T.bright, contrast:T.contrast} , scenes:scenes };
@@ -28,7 +28,7 @@ $('btnSave').onclick=async ()=>{
   const slug=(c?c.name:'campaign').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,28);
   a.download='tabletop-'+slug+'-'+new Date().toISOString().slice(0,10)+'.json';
   a.click(); URL.revokeObjectURL(a.href);
-  toast('Campaign exported: '+scenes.length+' scenes and '+players().length+' players.');
+  toast('Campaign exported: '+scenes.length+' scenes, '+players().length+' players, and '+enemies().length+' enemies.');
 };
 
 const dataURLToBlob = async u => (await fetch(u)).blob();
@@ -46,7 +46,11 @@ $('fileSes').onchange=e=>{
     CAMP.id = newCampaign.id;
     if(backupCampaign && backupCampaign.players)
       newCampaign.players = backupCampaign.players.map(migrateCombatant);
-    renderCampaignSelector(); renderPlayers();
+    if(backupCampaign && Array.isArray(backupCampaign.enemies))
+      newCampaign.enemies = backupCampaign.enemies.map(enemy=>({...enemy}));
+    else
+      newCampaign.enemies=[];
+    renderCampaignSelector(); renderPlayers(); renderEnemies();
     toast('Importing '+list.length+' scenes…');
     for(const legacyScene of list){
       const sd=migrateSceneRecord(legacyScene);

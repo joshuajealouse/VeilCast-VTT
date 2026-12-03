@@ -368,8 +368,8 @@ const campaignSystem = createCampaignSystem({
   newInitiativeId:()=>iniUid++, onCreateCampaign:()=>resetOnboarding()
 });
 const { activeCampaign, players, playerById, saveCampaign, touchCampaign, createCampaign, switchCampaign, campaignScenes,
-  renderCampaignSelector, renderTokenSelector, renderPlayers, addToCombat, allToCombat, syncPlayer, longRest, undoLongRest, deleteCampaign,
-  openPlayer, closePlayer, savePlayer } = campaignSystem;
+  renderCampaignSelector, renderTokenSelector, renderPlayers, renderEnemies, enemies, addToCombat, allToCombat, syncPlayer, longRest, undoLongRest, deleteCampaign,
+  openPlayer, closePlayer, savePlayer, openEnemy, closeEnemy,saveEnemy } = campaignSystem;
 const onboarding=createOnboarding({
   $, S, T, campaignScenes, calibrationMark, touchState, toast
 });
@@ -402,7 +402,7 @@ const { CONDITIONS, CONDITION_MAP, conditionIcon, turnIdx, syncAll, renderInitia
   pushIniUndo, entryKey, clearEntry, nextTurn, openCombatant } = combatSystem;
 bindCombatTab({
   $, S, draw, toast, touchState, pushIniUndo, renderInitiativeList, openCombatant,
-  allToCombat, longRest, undoLongRest, closePlayer, savePlayer, openPlayer,
+  allToCombat, longRest, undoLongRest, closePlayer, savePlayer, openPlayer, closeEnemy, saveEnemy, openEnemy,
   switchCampaign, createCampaign, renderCampaignSelector, requestText, nextTurn,
   requestConfirm
 });
@@ -483,7 +483,7 @@ fogController.bind();
 
 
 createBackupTools({
-  $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, players, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, releaseScene, renderInitiativeList, flush, renderLibrary, selectScene, draw,
+  $, S, CAMP, LIB, T, DB, dbGet, dbPut, migrateCombatant, migrateSceneRecord, saveSceneMeta, applyFilter, createCampaign, renderCampaignSelector, renderPlayers, renderEnemies, players, enemies, activeCampaign, campaignScenes, touchCampaign, touchState, toast, addSceneFile, releaseScene, renderInitiativeList, flush, renderLibrary, selectScene, draw,
   setInitiativeId:value=>{iniUid=value;}
 });
 
@@ -504,7 +504,7 @@ startApplication({
   $, S, CAMP, LIB, T, CAT, setTool, resize, DB, dbOpen, loadAppState,
   prepareFolding, dbAll, migrateCampaignRecord, dbPut, createCampaign,
   migrateSceneRecord, renderCampaignSelector, loadCampaignState,
-  renderPlayers, renderLibrary, renderFxList, renderInitiativeList,
+  renderPlayers, renderEnemies, renderLibrary, renderFxList, renderInitiativeList,
   campaignScenes, loadCatalog, selectScene, renderCatalog, draw,
   applyTheme, applyUI, setInitiativeId:value=>{iniUid=value;}
 });

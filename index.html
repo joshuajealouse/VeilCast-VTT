@@ -374,6 +374,21 @@
   </div>
 </div>
 
+<div id="enemy" class="hide" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="enemyTitle">New enemy</h2>
+    <label>Enemy<input id="enemyName" type="text" placeholder="goblin"></label>
+    <div class="two">
+      <label>HP<input id="enemyHp" type="number" value="10"></label>
+      <label>Initiative<input id="enemyInitiative" type="number" value="2"></label>
+    </div>
+    <div class="acts">
+      <button id="enemyCancel">Cancel</button>
+      <button id="enemySave" class="primary">Save</button>
+    </div>
+  </div>
+</div>
+
 <div id="shortcuts" class="hide" role="dialog" aria-modal="true">
   <div class="card" style="width:min(720px,90vw);max-height:82vh;overflow-y:auto">
     <h2>Keyboard shortcuts</h2>

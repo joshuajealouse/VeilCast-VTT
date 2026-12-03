@@ -4,17 +4,18 @@ export function createCampaignSystem({ $, S, CAMP, LIB, DB, DIRTY_STATE, T, PAL,
 const activeCampaign = () => CAMP.list.find(c=>c.id===CAMP.id) || null;
 const players  = () => { const c=activeCampaign(); return c ? (c.players||(c.players=[])) : []; };
 const playerById = id => players().find(j=>j.id===id) || null;
+const enemies = () => { const c=activeCampaign(); return c ? (c.enemies||(c.enemies=[])) : []; };
 
 async function saveCampaign(){
   const c=activeCampaign(); if(!c || !DB.ok) return;
   c.updated=Date.now();
-  await dbPut('camps', {id:c.id, name:c.name, players:c.players||[], created:c.created, updated:c.updated});
+  await dbPut('camps', {id:c.id, name:c.name, players:c.players||[], enemies:c.enemies||[], created:c.created, updated:c.updated});
 }
 function touchCampaign(){ DIRTY_STATE.campaign=true; }
 
 async function createCampaign(name){
   const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
-           name:name||'Untitled campaign', players:[], created:Date.now()};
+           name:name||'Untitled campaign', players:[], enemies:[], created:Date.now()};
   CAMP.list.push(c);
   onCreateCampaign();           // new campaign: make the help available again
   if(DB.ok) await dbPut('camps', {...c});
@@ -28,7 +29,7 @@ async function switchCampaign(id){
   S.ini={...S.ini, list:[], turnId:null, selId:null, entry:null, undo:[]};
   const campaignState = await loadCampaignState(id);
   if(campaignState && campaignState.ini) S.ini={...S.ini, ...campaignState.ini, selId:null, entry:null, undo:[]};
-  renderCampaignSelector(); renderPlayers(); renderInitiativeList(); renderLibrary();
+  renderCampaignSelector(); renderPlayers(); renderEnemies(); renderInitiativeList(); renderLibrary();
   const scenes=campaignScenes();
   if(scenes.length){
     const i = campaignState && campaignState.active ? LIB.scenes.findIndex(x=>x.id===campaignState.active) : LIB.scenes.indexOf(scenes[0]);
@@ -51,6 +52,7 @@ function renderCampaignSelector(){
 
 /* --- campaign players --- */
 let playerUid=1;
+let enemyUid=1;
 function renderTokenSelector(){
   const sel=$('playerTokenSelect'); if(!sel) return;
   const list=players();
@@ -216,5 +218,107 @@ function savePlayer(){
   closePlayer(); touchCampaign(); renderPlayers(); renderInitiativeList(); draw();
 }
 
-  return { activeCampaign, players, playerById, saveCampaign, touchCampaign, createCampaign, switchCampaign, campaignScenes, renderCampaignSelector, renderTokenSelector, renderPlayers, addToCombat, allToCombat, syncPlayer, longRest, undoLongRest, deleteCampaign, openPlayer, closePlayer, savePlayer };
+/* --- enemy dialog --- */
+let enemyTarget=null;
+function openEnemy(j){
+  enemyTarget = j||null;
+  $('enemyTitle').textContent = j? 'Edit enemy' : 'New enemy';
+  $('enemyName').value = j? j.name : '';
+  $('enemyHp').value = j? (j.hp!=null ? j.hp : 10) : 10;
+  $('enemyInitiative').value = j? (j.initiative!=null ? j.initiative : 0) : 0;
+  $('enemy').classList.remove('hide');
+  setTimeout(()=>$('enemyName').focus(),30);
+}
+function closeEnemy(){ $('enemy').classList.add('hide'); enemyTarget=null; }
+function saveEnemy(){
+  const name = ($('enemyName').value||'').trim()||'Enemy';
+  const data={
+    name,
+    hp:Math.max(0,parseInt($('enemyHp').value)||0),
+    initiative:parseInt($('enemyInitiative').value)||0,
+  };
+  if(enemyTarget){
+    Object.assign(enemyTarget,data);
+    S.ini.list.forEach(m=>{
+      if(m.eid===enemyTarget.id){
+        m.hp=data.hp;
+        m.hpMax=data.hp;
+      }
+    });
+    renumberEnemyCopies(enemyTarget);
+  } else {
+    enemies().push({
+      id:'e'+(enemyUid++)+Date.now().toString(36),
+      ...data
+    });
+  }
+  closeEnemy(); touchCampaign(); renderEnemies(); renderInitiativeList(); draw();
+}
+
+function renderEnemies(){
+  const box=$('enemyList'); if(!box) return;
+  box.innerHTML='';
+  const list=enemies();
+  list.forEach((j,i)=>{
+    const row=document.createElement('div');
+    row.className='ini';
+    row.title='Edit enemy';
+    const dot=document.createElement('div'); dot.className='dot'; dot.style.background=PAL.enemy||PAL.measure;
+    const nm=document.createElement('div'); nm.className='nm';
+    nm.textContent=j.name;
+    const hp=document.createElement('div'); hp.className='hp';
+    hp.textContent=j.hp+' HP';
+    const add=document.createElement('button'); add.className='ed'; add.textContent='＋';
+    add.title='Add to combat';
+    add.onclick=ev=>{ ev.stopPropagation(); addEnemyToCombat(j); };
+    const ed=document.createElement('button'); ed.className='ed'; ed.textContent='✎';
+    ed.title='Edit enemy';
+    ed.onclick=ev=>{ ev.stopPropagation(); openEnemy(j); };
+    const del=document.createElement('button'); del.className='x'; del.textContent='×';
+    del.title='Delete enemy';
+    del.onclick=async ev=>{
+      ev.stopPropagation();
+      if(!await requestConfirm('Remove enemy',
+          j.name+' will be removed from this campaign and from the current initiative.',
+          'Remove', true)) return;
+      list.splice(i,1);
+      S.ini.list=S.ini.list.filter(m=>m.eid!==j.id);
+      renumberEnemyCopies(j);
+      touchCampaign(); renderEnemies(); renderInitiativeList(); draw();
+    };
+    row.append(dot,nm,hp,add,ed,del);
+    row.onclick=()=>openEnemy(j);
+    box.appendChild(row);
+  });
+  $('enemyHint').style.display=list.length?'none':'block';
+}
+
+function renumberEnemyCopies(j){
+  const copies=S.ini.list.filter(m=>m.eid===j.id);
+  copies.forEach((m,i)=>{
+    m.name=i===0 ? j.name : j.name+' '+(i+1);
+  });
+}
+
+function nextEnemyName(j){
+  const copies=S.ini.list.filter(m=>m.eid===j.id);
+  return copies.length ? j.name+' '+(copies.length+1) : j.name;
+}
+
+function addEnemyToCombat(j){
+  const roll=Math.floor(Math.random()*20)+1;
+  const init=roll+(parseInt(j.initiative)||0);
+  const name=nextEnemyName(j);
+  const m={
+    id:newInitiativeId(), eid:j.id, name, init,
+    hp:j.hp, hpMax:j.hp, temp:0, type:'enemy',
+    conditions:[], saves:[0,0,0,0,0,0]
+  };
+  S.ini.list.push(m);
+  if(!S.ini.turnId) S.ini.turnId=m.id;
+  renderInitiativeList(); draw();
+  toast(name+' added with initiative '+init+' ('+roll+' + '+(j.initiative||0)+').');
+}
+
+  return { activeCampaign, players, enemies, playerById, saveCampaign, touchCampaign, createCampaign, switchCampaign, campaignScenes, renderCampaignSelector, renderTokenSelector, renderPlayers, renderEnemies, addToCombat, addEnemyToCombat, allToCombat, syncPlayer, longRest, undoLongRest, deleteCampaign, openPlayer, closePlayer, savePlayer, openEnemy, closeEnemy, saveEnemy};
 }

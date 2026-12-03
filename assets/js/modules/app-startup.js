@@ -3,7 +3,7 @@ export async function startApp({
   setTool, resize, DB, dbOpen, loadAppState, prepareFolding,
   dbAll, migrateCampaignRecord, dbPut, createCampaign,
   migrateSceneRecord, renderCampaignSelector, loadCampaignState,
-  renderPlayers, renderLibrary, renderFxList, renderInitiativeList,
+  renderPlayers, renderEnemies, renderLibrary, renderFxList, renderInitiativeList,
   campaignScenes, loadCatalog, selectScene, renderCatalog, draw,
   applyTheme, applyUI, setInitiativeId
 }) {
@@ -33,7 +33,7 @@ export async function startApp({
   prepareFolding();
 
   if(!DB.ok){
-    renderPlayers(); renderLibrary(); renderFxList(); renderInitiativeList();
+    renderPlayers(); renderEnemies(); renderLibrary(); renderFxList(); renderInitiativeList();
     draw();
     return;
   }
@@ -53,7 +53,7 @@ export async function startApp({
     CAMP.id=(appState&&appState.campaignId&&CAMP.list.some(c=>c.id===appState.campaignId))
       ? appState.campaignId:CAMP.list[0].id;
   }
-  CAMP.list.forEach(c=>{if(!c.players)c.players=[];});
+  CAMP.list.forEach(c=>{if(!c.players)c.players=[]; if(!c.enemies)c.enemies=[];});
   renderCampaignSelector();
 
   const storedScenes=await dbAll('scenes');
@@ -110,7 +110,7 @@ export async function startApp({
     }
   }
 
-  renderPlayers();renderLibrary();renderFxList();renderInitiativeList();
+  renderPlayers();renderEnemies();renderLibrary();renderFxList();renderInitiativeList();
   await loadCatalog();
 
   let i=st&&st.active?LIB.scenes.findIndex(x=>x.id===st.active):-1;

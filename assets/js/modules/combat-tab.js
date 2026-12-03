@@ -1,6 +1,6 @@
 export function bindCombatTab({ $, S, draw, toast, touchState, pushIniUndo,
   renderInitiativeList, openCombatant, allToCombat, longRest, undoLongRest,
-  closePlayer, savePlayer, openPlayer, switchCampaign, createCampaign,
+  closePlayer, savePlayer, openPlayer, closeEnemy, saveEnemy, openEnemy, switchCampaign, createCampaign,
   renderCampaignSelector, requestText, nextTurn, requestConfirm }) {
   $('btnAddCombatant').onclick = () => openCombatant(null);
   $('btnAddPlayer').onclick = () => openPlayer(null);
@@ -47,4 +47,13 @@ export function bindCombatTab({ $, S, draw, toast, touchState, pushIniUndo,
     draw();
   };
   $('iniHp').onchange = e => { S.ini.hpMode = e.target.value; draw(); };
+  $('btnAddEnemy').onclick = () => openEnemy(null);
+  $('enemyCancel').onclick = closeEnemy;
+  $('enemySave').onclick = saveEnemy;
+  $('enemy').onclick = e => { if (e.target === $('enemy')) closeEnemy(); };
+  $('enemy').addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') saveEnemy();
+    if (e.key === 'Escape') closeEnemy();
+  });
 }

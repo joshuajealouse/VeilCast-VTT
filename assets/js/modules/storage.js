@@ -112,8 +112,15 @@ export class StorageRepository {
   }
 
   migrateCampaignRecord(record) {
-    if (!record || !Array.isArray(record.players)) return record;
-    return { ...record, players: record.players.map(player => this.migrateCombatant(player)) };
+    if (!record) return record;
+    const result = {
+      ...record,
+      players: Array.isArray(record.players)
+        ? record.players.map(player => this.migrateCombatant(player))
+        : [],
+      enemies: Array.isArray(record.enemies) ? record.enemies : []
+    };
+    return result;
   }
 
   migrateSceneRecord(record) {
