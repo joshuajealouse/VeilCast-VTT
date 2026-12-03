@@ -173,17 +173,6 @@ function renderInitiativeList(){
       nm.appendChild(cd);
     }
 
-    const bar=document.createElement('div'); bar.className='bar';
-    if(m.hpMax>0){
-      const total=m.hpMax+(m.temp||0);
-      const f=Math.max(0,m.hp)/total, tf=(m.temp||0)/total;
-      const frac=Math.max(0,Math.min(1,m.hp/m.hpMax));
-      const hpi=document.createElement('i'); hpi.style.width=(f*100)+'%';
-      hpi.style.background = frac>0.5?PAL.frame:frac>0.25?PAL.fog:PAL.danger;
-      bar.appendChild(hpi);
-      if(tf>0){ const tpi=document.createElement('i'); tpi.className='tp';
-        tpi.style.left=(f*100)+'%'; tpi.style.width=(tf*100)+'%'; bar.appendChild(tpi); }
-    }
     const hp=document.createElement('div'); hp.className='hp';
     hp.textContent = m.hpMax>0 ? (m.hp+'/'+m.hpMax+((m.temp>0)?' +'+m.temp:'')) : '—';
 
@@ -211,7 +200,7 @@ function renderInitiativeList(){
       toast(m.name+' removed. Ctrl+Z to bring them back.');
     };
     row.onclick=()=>{ S.ini.selId = (S.ini.selId===m.id) ? null : m.id; clearEntry(); renderInitiativeList(); };
-    row.append(pos,iv,dot,nm,bar,hp,ed,dup,del);
+    row.append(pos,iv,dot,nm,hp,ed,dup,del);
     box.appendChild(row);
     if(m.id===S.ini.selId) box.appendChild(buildStrip(m));
   });
