@@ -369,7 +369,8 @@ const campaignSystem = createCampaignSystem({
 });
 const { activeCampaign, players, playerById, saveCampaign, touchCampaign, createCampaign, switchCampaign, campaignScenes,
   renderCampaignSelector, renderTokenSelector, renderPlayers, renderEnemies, enemies, addToCombat, allToCombat, syncPlayer, longRest, undoLongRest, deleteCampaign,
-  openPlayer, closePlayer, savePlayer, openEnemy, closeEnemy,saveEnemy } = campaignSystem;
+  openPlayer, closePlayer, savePlayer, openEnemy, closeEnemy, enemySearch, openEnemyDocumentFilter, refreshEnemyDocuments,
+  closeEnemyDocumentFilter, clearEnemyDocumentFilter, selectAllEnemyDocuments, saveEnemy } = campaignSystem;
 const onboarding=createOnboarding({
   $, S, T, campaignScenes, calibrationMark, touchState, toast
 });
@@ -402,7 +403,8 @@ const { CONDITIONS, CONDITION_MAP, conditionIcon, turnIdx, syncAll, renderInitia
   pushIniUndo, entryKey, clearEntry, nextTurn, openCombatant } = combatSystem;
 bindCombatTab({
   $, S, draw, toast, touchState, pushIniUndo, renderInitiativeList, openCombatant,
-  allToCombat, longRest, undoLongRest, closePlayer, savePlayer, openPlayer, closeEnemy, saveEnemy, openEnemy,
+  allToCombat, longRest, undoLongRest, closePlayer, savePlayer, openPlayer, closeEnemy, enemySearch, saveEnemy, openEnemy,
+  openEnemyDocumentFilter, refreshEnemyDocuments, closeEnemyDocumentFilter, clearEnemyDocumentFilter, selectAllEnemyDocuments,
   switchCampaign, createCampaign, renderCampaignSelector, requestText, nextTurn,
   requestConfirm
 });

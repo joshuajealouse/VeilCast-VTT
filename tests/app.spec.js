@@ -97,6 +97,88 @@ test('enemy library edits and deletion do not change initiative entries', async 
   await expect(initiativeEnemy.locator('.hp')).toHaveText('8/8');
 });
 
+test('pressing Enter in the enemy name searches instead of saving', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
+  await page.locator('#tabs [data-tab="combat"]').click();
+  await page.evaluate(() => document.getElementById('btnAddEnemy').click());
+  await expect(page.locator('#enemy')).not.toHaveClass(/hide/);
+  await page.locator('#enemyName').fill('Goblin');
+
+  await page.locator('#enemyName').press('Enter');
+
+  await expect(page.locator('#enemy')).not.toHaveClass(/hide/);
+  await expect(page.locator('#enemyList .ini')).toHaveCount(0);
+});
+
+test('searching Open5e loads and selects a creature', async ({ page }) => {
+  let documentLoadCount=0;
+  await page.route('https://api.open5e.com/v2/documents/**', route => {
+    documentLoadCount++;
+    const results=[
+      { key: 'CCDX', displayName: 'Creature Codex' },
+      { key: 'MM', displayName: 'Monster Manual' }
+    ];
+    if(documentLoadCount>1) results.push({ key: 'NEW', displayName: 'New Source' });
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ results })
+    });
+  });
+  let creatureSearchUrl;
+  await page.route('https://api.open5e.com/v2/creatures/**', route => {
+    creatureSearchUrl=route.request().url();
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ results: [
+        { name: 'Goblin', initiative_bonus: 2, hit_points: 7, key: 'a5e-mm_goblin',
+          document: { key: 'CCDX', name: 'Creature Codex' } }
+      ] })
+    });
+  });
+  await page.goto('/');
+  await expect(page.locator('#selectedCampaign option')).toHaveCount(1);
+  await page.locator('#tabs [data-tab="combat"]').click();
+  await page.evaluate(() => document.getElementById('btnAddEnemy').click());
+  await expect(page.locator('#enemy')).not.toHaveClass(/hide/);
+  await page.locator('#enemyDocFilter').click();
+  await expect(page.locator('#enemyDocFilterDialog')).not.toHaveClass(/hide/);
+  const documentOptions=page.locator('#enemyDocumentList input[type="checkbox"]');
+  await expect(documentOptions).toHaveCount(2);
+  await page.locator('#enemyDocFilterAll').click();
+  await expect(documentOptions).toHaveCount(2);
+  await expect(documentOptions.nth(0)).toBeChecked();
+  await expect(documentOptions.nth(1)).toBeChecked();
+  await page.locator('#enemyDocFilterNone').click();
+  await expect(documentOptions.nth(0)).not.toBeChecked();
+  await expect(documentOptions.nth(1)).not.toBeChecked();
+  await page.locator('#enemyDocumentList input[data-document-key="CCDX"]').check();
+  await page.locator('#enemyDocFilterRefresh').click();
+  await expect(documentOptions).toHaveCount(3);
+  await expect(page.locator('#enemyDocumentList input[data-document-key="CCDX"]')).toBeChecked();
+  expect(documentLoadCount).toBe(2);
+  await page.locator('#enemyDocFilterDone').click();
+  await page.locator('#enemyDocFilter').click();
+  await expect(page.locator('#enemyDocumentList input[data-document-key="CCDX"]')).toBeChecked();
+  await page.locator('#enemyDocFilterDone').click();
+  await page.locator('#enemyName').fill('goblin');
+  await page.locator('#enemyName').press('Enter');
+
+  expect(new URL(creatureSearchUrl).searchParams.get('document__key__in')).toBe('CCDX');
+  const source = page.locator('#enemySearchResults .creature-document');
+  await expect(source).toHaveText('CCDX');
+  await expect(source).toHaveAttribute('title', 'Creature Codex');
+  await page.locator('#enemySearchResults button').click();
+
+  await expect(page.locator('#enemyName')).toHaveValue('Goblin');
+  await expect(page.locator('#enemyHp')).toHaveValue('7');
+  await expect(page.locator('#enemyInitiative')).toHaveValue('2');
+});
+
 test('offers duplication for every combatant type', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#selectedCampaign option')).toHaveCount(1);

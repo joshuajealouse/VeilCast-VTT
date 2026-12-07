@@ -1,6 +1,8 @@
 export function bindCombatTab({ $, S, draw, toast, touchState, pushIniUndo,
   renderInitiativeList, openCombatant, allToCombat, longRest, undoLongRest,
-  closePlayer, savePlayer, openPlayer, closeEnemy, saveEnemy, openEnemy, switchCampaign, createCampaign,
+  closePlayer, savePlayer, openPlayer, closeEnemy, enemySearch, saveEnemy, openEnemy,
+  openEnemyDocumentFilter, refreshEnemyDocuments, closeEnemyDocumentFilter, clearEnemyDocumentFilter,
+  selectAllEnemyDocuments, switchCampaign, createCampaign,
   renderCampaignSelector, requestText, nextTurn, requestConfirm }) {
   $('btnAddCombatant').onclick = () => openCombatant(null);
   $('btnAddPlayer').onclick = () => openPlayer(null);
@@ -48,12 +50,32 @@ export function bindCombatTab({ $, S, draw, toast, touchState, pushIniUndo,
   };
   $('iniHp').onchange = e => { S.ini.hpMode = e.target.value; draw(); };
   $('btnAddEnemy').onclick = () => openEnemy(null);
+  $('enemySearch').onclick = enemySearch;
+  $('enemyDocFilter').onclick = openEnemyDocumentFilter;
+  $('enemyDocFilterRefresh').onclick = refreshEnemyDocuments;
+  $('enemyDocFilterNone').onclick = clearEnemyDocumentFilter;
+  $('enemyDocFilterAll').onclick = selectAllEnemyDocuments;
+  $('enemyDocFilterDone').onclick = closeEnemyDocumentFilter;
   $('enemyCancel').onclick = closeEnemy;
   $('enemySave').onclick = saveEnemy;
+  $('enemyDocFilterDialog').onclick = e => {
+    if (e.target === $('enemyDocFilterDialog')) closeEnemyDocumentFilter();
+  };
+  $('enemyDocFilterDialog').addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') closeEnemyDocumentFilter();
+  });
   $('enemy').onclick = e => { if (e.target === $('enemy')) closeEnemy(); };
   $('enemy').addEventListener('keydown', e => {
     e.stopPropagation();
-    if (e.key === 'Enter') saveEnemy();
+    if (e.key === 'Enter') {
+      if (e.target === $('enemyName')) {
+        e.preventDefault();
+        enemySearch();
+      } else {
+        saveEnemy();
+      }
+    }
     if (e.key === 'Escape') closeEnemy();
   });
 }

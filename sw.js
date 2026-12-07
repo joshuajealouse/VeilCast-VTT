@@ -26,6 +26,7 @@ const ASSETS = [
   './assets/js/modules/state.js',
   './assets/js/modules/geometry.js',
   './assets/js/modules/service-worker.js',
+  './assets/js/modules/open5e.js',
   './manifest.webmanifest',
   './jb2a-catalog.json',
   './icons/icon-192.png',

@@ -29,9 +29,9 @@ function showToast(msg){
 }
 
 /* ============ custom dialogs ============ */
-/* All seven dialogs share a structure, so install the focus trap once. Without it, Tab
+/* The dialogs share a structure, so install the focus trap once. Without it, Tab
    escapes to the still-active page behind the dialog. */
-const DIALOGS = ['modal','player','shortcuts','conc','multi','textDialog','confirmDialog','settingsDialog'];
+const DIALOGS = ['modal','player','shortcuts','conc','multi','textDialog','confirmDialog','settingsDialog','enemyDocFilterDialog'];
 const FOCUSABLE = 'button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])';
 for(const id of DIALOGS){
   $(id).addEventListener('keydown', e=>{

@@ -12,6 +12,7 @@ export const EFFECTS = [
 ];
 
 export const S = {
+  open5eDocumentKeys:[],
   view:{x:0,y:0,k:1},
   tool:'pan', color:COLORS[0], persist:false, showGrid:false,
   /* Snapping is per tool so measuring does not move walls or tokens off-grid. */

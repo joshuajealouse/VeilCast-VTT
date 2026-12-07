@@ -377,7 +377,16 @@
 <div id="enemy" class="hide" role="dialog" aria-modal="true">
   <div class="card">
     <h2 id="enemyTitle">New enemy</h2>
-    <label>Enemy<input id="enemyName" type="text" placeholder="goblin"></label>
+    <div class = "search-wrapper" id= "enemySearchWrapper">
+      <label>Enemy
+        <span class="input-group">
+          <input id="enemyName" type="text" placeholder="goblin">
+          <button id="enemyDocFilter" type="button" aria-label="Filter Open5e documents" title="Filter Open5e documents">📚</button>
+          <button id="enemySearch" type="button" aria-label="Search enemy">🔍</button>
+        </span>
+      </label>
+      <ul id="enemySearchResults" class="results-dropdown"></ul>
+    </div>
     <div class="two">
       <label>HP<input id="enemyHp" type="number" value="10"></label>
       <label>Initiative<input id="enemyInitiative" type="number" value="2"></label>
@@ -385,6 +394,22 @@
     <div class="acts">
       <button id="enemyCancel">Cancel</button>
       <button id="enemySave" class="primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="enemyDocFilterDialog" class="hide" role="dialog" aria-modal="true" aria-labelledby="enemyDocFilterTitle">
+  <div class="card">
+    <h2 id="enemyDocFilterTitle">Filter Open5e documents</h2>
+    <div class="document-filter-actions">
+      <button id="enemyDocFilterNone" type="button">None</button>
+      <button id="enemyDocFilterAll" type="button">All</button>
+      <button id="enemyDocFilterRefresh" class="refresh-icon" type="button" aria-label="Refresh Open5e documents" title="Refresh">⟳</button>
+    </div>
+    <p id="enemyDocFilterStatus" class="hint" role="status" aria-live="polite"></p>
+    <div id="enemyDocumentList" class="document-list" role="group" aria-label="Open5e documents"></div>
+    <div class="acts" style="grid-template-columns:1fr;margin-top:12px">
+      <button id="enemyDocFilterDone" class="primary" type="button">Done</button>
     </div>
   </div>
 </div>

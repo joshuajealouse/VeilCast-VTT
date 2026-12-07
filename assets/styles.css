@@ -107,7 +107,7 @@
      interface surfaces; the canvas and pointer-positioned menus stay unscaled so their
      coordinate calculations remain correct. */
   #panel,#rail,#ctxbar,#toolHintBar,#state,#onboard,#toast,#entry,
-  #modal .card,#player .card,#enemy .card,#shortcuts .card,#conc .card,#multi .card,
+  #modal .card,#player .card,#enemy .card,#enemyDocFilterDialog .card,#shortcuts .card,#conc .card,#multi .card,
   #textDialog .card,#confirmDialog .card,#settingsDialog .card{zoom:var(--ui)}
   /* No panel offset correction is needed: zoom scales both the panel width and the
      `left` position of elements anchored to it. */
@@ -190,6 +190,24 @@
   label.field{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin:7px 0}
   input[type=number],input[type=text],select{font:inherit;font-family:var(--mono);font-size:12px;width:92px;
     padding:5px 6px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:4px}
+  .input-group{display:flex;align-items:center;gap:2px;width:100%;margin-top:4px;padding:0 4px;
+    background:var(--field);border:1px solid var(--line);border-radius:4px}
+  .input-group:focus-within{outline:2px solid var(--measure);outline-offset:1px}
+  .input-group input,.input-group select{flex:1;min-width:0;width:100%;padding:5px 2px;
+    background:transparent;border:0;border-radius:0}
+  .input-group input:focus-visible,.input-group select:focus-visible{outline:none}
+  .input-group button{position:static;transform:none;flex:none;width:auto;height:auto;padding:4px 5px;
+    border:none;border-radius:3px;background:transparent}
+  .input-group button:hover{background:var(--panel-hover)}
+  .search-wrapper{position:relative}
+  .results-dropdown{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:180px;overflow-y:auto;
+    margin:0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+  .results-dropdown:empty{display:none}
+  .results-dropdown button{display:flex;align-items:center;gap:6px;width:100%;padding:5px 6px;
+    text-align:left;border:0;background:transparent}
+  .results-dropdown .creature-name{color:#665cff}
+  .results-dropdown .creature-document{padding:2px 4px;border-radius:3px;background:#dcecff;
+    color:#34506f;font-family:var(--mono);font-size:9px;line-height:1}
   select.wide{width:100%;margin-top:3px}
   input[type=range]{width:100%;accent-color:var(--measure)}
   .hint{font-size:11px;color:var(--muted);line-height:1.45;margin:8px 0 0}
@@ -318,20 +336,34 @@
   .multi button.half{background:rgba(var(--fog-rgb),.18);border-color:var(--fog);color:var(--fog-soft)}
 
   /* ---------- dialog ---------- */
-  #modal,#player,#enemy,#shortcuts,#conc,#multi,#textDialog,#confirmDialog,#settingsDialog{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  #modal,#player,#enemy,#enemyDocFilterDialog,#shortcuts,#conc,#multi,#textDialog,#confirmDialog,#settingsDialog{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
     background:rgba(var(--ink-deep-rgb),.62);backdrop-filter:blur(3px)}
-  #modal.hide,#player.hide,#enemy.hide,#shortcuts.hide,#conc.hide,#multi.hide,#textDialog.hide,#confirmDialog.hide,#settingsDialog.hide{display:none}
-  #modal .card,#player .card,#enemy .card,#shortcuts .card,#conc .card,#multi .card,#textDialog .card,#confirmDialog .card,#settingsDialog .card{width:330px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  #modal.hide,#player.hide,#enemy.hide,#enemyDocFilterDialog.hide,#shortcuts.hide,#conc.hide,#multi.hide,#textDialog.hide,#confirmDialog.hide,#settingsDialog.hide{display:none}
+  #modal .card,#player .card,#enemy .card,#enemyDocFilterDialog .card,#shortcuts .card,#conc .card,#multi .card,#textDialog .card,#confirmDialog .card,#settingsDialog .card{width:330px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
     padding:18px 18px 16px;box-shadow:0 18px 48px rgba(var(--shadow-rgb),.55)}
-  #modal h2,#player h2,#enemy h2,#shortcuts h2,#conc h2,#multi h2,#textDialog h2,#confirmDialog h2,#settingsDialog h2{margin:0 0 14px;font-size:15px;letter-spacing:-.01em;color:var(--text);font-weight:600}
+  #enemyDocFilterDialog{z-index:32}
+  #enemyDocFilterDialog .card{width:min(460px,90vw);max-height:85vh;display:flex;flex-direction:column}
+  #modal h2,#player h2,#enemy h2,#enemyDocFilterDialog h2,#shortcuts h2,#conc h2,#multi h2,#textDialog h2,#confirmDialog h2,#settingsDialog h2{margin:0 0 14px;font-size:15px;letter-spacing:-.01em;color:var(--text);font-weight:600}
   #modal label,#player label,#enemy label,#multi label,#textDialog label{display:block;font-size:11px;color:var(--muted);margin-bottom:10px}
   #modal label input,#modal label select,#player label input,#enemy label input,#multi label input,#textDialog label input{width:100%;margin-top:4px;padding:8px;font-size:13px}
   #modal .two,#player .two,#enemy .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #modal .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:2px 0 14px}
   #modal .seg button{font-size:11px;padding:7px 4px}
   #modal .seg button.on{background:rgba(var(--measure-rgb),.14);border-color:var(--measure);color:var(--measure-soft)}
-  #modal .acts,#player .acts,#enemy .acts,#shortcuts .acts,#conc .acts,#multi .acts,#textDialog .acts,#confirmDialog .acts,#settingsDialog .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
-  #modal .acts .primary,#player .acts .primary,#enemy .acts .primary,#shortcuts .acts .primary,#conc .acts .primary,#multi .acts .primary,#textDialog .acts .primary,#confirmDialog .acts .primary,#settingsDialog .acts .primary{background:rgba(var(--measure-rgb),.16);border-color:var(--measure);color:var(--measure-soft)}
+  #modal .acts,#player .acts,#enemy .acts,#enemyDocFilterDialog .acts,#shortcuts .acts,#conc .acts,#multi .acts,#textDialog .acts,#confirmDialog .acts,#settingsDialog .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  #modal .acts .primary,#player .acts .primary,#enemy .acts .primary,#enemyDocFilterDialog .acts .primary,#shortcuts .acts .primary,#conc .acts .primary,#multi .acts .primary,#textDialog .acts .primary,#confirmDialog .acts .primary,#settingsDialog .acts .primary{background:rgba(var(--measure-rgb),.16);border-color:var(--measure);color:var(--measure-soft)}
+  #enemyDocFilterDialog .document-filter-actions{display:flex;gap:8px}
+  #enemyDocFilterDialog .document-filter-actions button{flex:1}
+  #enemyDocFilterDialog .document-filter-actions button.refresh-icon{flex:0 0 24px;width:24px;height:24px;
+    min-width:24px;padding:0;background:transparent;border-color:transparent;color:var(--muted);font-size:16px}
+  #enemyDocFilterDialog .document-filter-actions button.refresh-icon:hover:not(:disabled){
+    background:transparent;border-color:transparent;color:var(--text)}
+  #enemyDocFilterDialog .document-list{display:flex;flex-direction:column;gap:2px;max-height:48vh;overflow-y:auto;margin-top:8px}
+  #enemyDocFilterDialog .document-option{display:flex;align-items:center;gap:8px;padding:6px 8px;
+    margin:0;border-bottom:1px solid rgba(var(--line-rgb),.5);font-size:12px;color:var(--text)}
+  #enemyDocFilterDialog .document-option input{width:auto;margin:0;accent-color:var(--measure)}
+  #enemyDocFilterDialog .document-option span{flex:1}
+  #enemyDocFilterDialog .document-option small{font-family:var(--mono);font-size:10px;color:var(--muted)}
 
   /* ---------- tool rail ---------- */
   #rail{position:absolute;top:50%;right:12px;transform:translateY(-50%);z-index:11;
@@ -420,7 +452,7 @@
   /* ---------- HUD ---------- */
   #readout{position:absolute;z-index:9;pointer-events:none;font-family:var(--mono);font-size:14px;font-weight:600;
     background:rgba(var(--ink-rgb),.82);border-radius:4px;padding:4px 8px;white-space:nowrap;display:none}
-  #toast{position:absolute;bottom:122px;left:50%;transform:translateX(-50%);z-index:12;
+  #toast{position:absolute;bottom:122px;left:50%;transform:translateX(-50%);z-index:31;
     background:rgba(var(--ink-rgb),.94);border-radius:var(--radius);
     padding:9px 14px;font-size:12px;font-family:var(--mono);opacity:0;transition:opacity .25s;pointer-events:none}
   #toast.show{opacity:1}

@@ -1,3 +1,5 @@
+import { getDocuments, getMonster } from './open5e.js';
+
 export function createCampaignSystem({ $, S, CAMP, LIB, DB, DIRTY_STATE, T, PAL, dbPut, dbDel, loadCampaignState, flush, renderInitiativeList, renderLibrary, selectScene, draw, toast, touchState, requestConfirm, releaseScene, tokenOf, newInitiativeId, onCreateCampaign }) {
 /* A campaign groups its scenes, players, and combat state. Player hit points belong to
    the campaign, so combat updates them directly without copies or later synchronization. */
@@ -5,6 +7,7 @@ const activeCampaign = () => CAMP.list.find(c=>c.id===CAMP.id) || null;
 const players  = () => { const c=activeCampaign(); return c ? (c.players||(c.players=[])) : []; };
 const playerById = id => players().find(j=>j.id===id) || null;
 const enemies = () => { const c=activeCampaign(); return c ? (c.enemies||(c.enemies=[])) : []; };
+let open5eDocuments=null;
 
 async function saveCampaign(){
   const c=activeCampaign(); if(!c || !DB.ok) return;
@@ -224,12 +227,143 @@ function openEnemy(j){
   enemyTarget = j||null;
   $('enemyTitle').textContent = j? 'Edit enemy' : 'New enemy';
   $('enemyName').value = j? j.name : '';
+  $('enemySearchResults').replaceChildren();
   $('enemyHp').value = j? (j.hp!=null ? j.hp : 10) : 10;
   $('enemyInitiative').value = j? (j.initiative!=null ? j.initiative : 0) : 0;
   $('enemy').classList.remove('hide');
   setTimeout(()=>$('enemyName').focus(),30);
 }
 function closeEnemy(){ $('enemy').classList.add('hide'); enemyTarget=null; }
+
+async function enemySearch(){
+  const name = $('enemyName').value.trim();
+  const results = $('enemySearchResults');
+  results.replaceChildren();
+  if(!name) return;
+
+  try{
+    const monsters = await getMonster(name,S.open5eDocumentKeys);
+    if(!monsters.length){
+      const item=document.createElement('li');
+      item.textContent='No matching creatures found.';
+      results.append(item);
+      return;
+    }
+    monsters.forEach(monster=>{
+      const item=document.createElement('li');
+      const button=document.createElement('button');
+      button.type='button';
+      const name=document.createElement('span');
+      name.className='creature-name';
+      name.textContent=monster.name;
+      button.append(name);
+      if(monster.document?.key){
+        const source=document.createElement('span');
+        source.className='creature-document';
+        source.textContent=monster.document.key;
+        source.title=monster.document.name||monster.document.key;
+        button.append(source);
+      }
+      button.onclick=()=>{
+        $('enemyName').value=monster.name;
+        $('enemyHp').value=monster.hp;
+        $('enemyInitiative').value=monster.initiative;
+        results.replaceChildren();
+      };
+      item.append(button);
+      results.append(item);
+    });
+  }catch(error){
+    console.error('Could not search Open5e creatures.',error);
+    toast('Could not search Open5e. Check your connection.');
+  }
+}
+function renderEnemyDocumentOptions(){
+  const list=$('enemyDocumentList');
+  list.replaceChildren();
+  open5eDocuments.forEach(doc=>{
+    const label=document.createElement('label');
+    label.className='document-option';
+    const checkbox=document.createElement('input');
+    checkbox.type='checkbox';
+    checkbox.dataset.documentKey=doc.key;
+    checkbox.checked=S.open5eDocumentKeys.includes(doc.key);
+    checkbox.onchange=()=>{
+      const selected=new Set(S.open5eDocumentKeys);
+      if(checkbox.checked) selected.add(doc.key);
+      else selected.delete(doc.key);
+      S.open5eDocumentKeys=[...selected];
+      updateEnemyDocumentStatus();
+    };
+    const name=document.createElement('span');
+    name.textContent=doc.name||doc.key;
+    const key=document.createElement('small');
+    key.textContent=doc.key;
+    label.append(checkbox,name,key);
+    list.append(label);
+  });
+  updateEnemyDocumentStatus();
+}
+function updateEnemyDocumentStatus(){
+  if(open5eDocuments && !open5eDocuments.length){
+    $('enemyDocFilterStatus').textContent='No Open5e documents are available.';
+    return;
+  }
+  const count=S.open5eDocumentKeys.length;
+  $('enemyDocFilterStatus').textContent=count
+    ? count+' document'+(count===1?'':'s')+' selected.'
+    : 'No documents selected means results from all sources.';
+}
+async function loadEnemyDocuments(refresh=false){
+  $('enemyDocFilterStatus').textContent='Loading Open5e documents…';
+  $('enemyDocFilterAll').disabled=true;
+  $('enemyDocFilterNone').disabled=true;
+  $('enemyDocFilterRefresh').disabled=true;
+  $('enemyDocumentList').replaceChildren();
+
+  try{
+    if(refresh || !open5eDocuments) open5eDocuments=await getDocuments();
+    const availableKeys=new Set(open5eDocuments.map(doc=>doc.key));
+    S.open5eDocumentKeys=S.open5eDocumentKeys.filter(key=>availableKeys.has(key));
+    const hasDocuments=open5eDocuments.length>0;
+    $('enemyDocFilterAll').disabled=!hasDocuments;
+    $('enemyDocFilterNone').disabled=!hasDocuments;
+    if(!open5eDocuments.length) $('enemyDocFilterStatus').textContent='No Open5e documents are available.';
+    renderEnemyDocumentOptions();
+  }catch(error){
+    console.error(refresh?'Could not refresh Open5e documents.':'Could not load Open5e documents.',error);
+    $('enemyDocFilterStatus').textContent='Could not load Open5e documents. Check your connection.';
+    toast('Could not '+(refresh?'refresh':'load')+' Open5e documents. Check your connection.');
+    if(open5eDocuments){
+      $('enemyDocFilterAll').disabled=!open5eDocuments.length;
+      $('enemyDocFilterNone').disabled=!open5eDocuments.length;
+      renderEnemyDocumentOptions();
+      $('enemyDocFilterStatus').textContent='Refresh failed; showing the previously loaded list.';
+    }
+  }finally{
+    $('enemyDocFilterRefresh').disabled=false;
+  }
+}
+async function openEnemyDocumentFilter(){
+  $('enemyDocFilterDialog').classList.remove('hide');
+  setTimeout(()=>$('enemyDocFilterDone').focus(),30);
+  await loadEnemyDocuments();
+}
+async function refreshEnemyDocuments(){
+  await loadEnemyDocuments(true);
+}
+function closeEnemyDocumentFilter(){
+  $('enemyDocFilterDialog').classList.add('hide');
+  $('enemyDocFilter').focus();
+}
+function clearEnemyDocumentFilter(){
+  S.open5eDocumentKeys=[];
+  if(open5eDocuments) renderEnemyDocumentOptions();
+}
+function selectAllEnemyDocuments(){
+  S.open5eDocumentKeys=open5eDocuments ? open5eDocuments.map(doc=>doc.key) : [];
+  if(open5eDocuments) renderEnemyDocumentOptions();
+}
 function saveEnemy(){
   const name = ($('enemyName').value||'').trim()||'Enemy';
   const data={
@@ -304,5 +438,5 @@ function addEnemyToCombat(j){
   toast(name+' added with initiative '+init+' ('+roll+' + '+(j.initiative||0)+').');
 }
 
-  return { activeCampaign, players, enemies, playerById, saveCampaign, touchCampaign, createCampaign, switchCampaign, campaignScenes, renderCampaignSelector, renderTokenSelector, renderPlayers, renderEnemies, addToCombat, addEnemyToCombat, allToCombat, syncPlayer, longRest, undoLongRest, deleteCampaign, openPlayer, closePlayer, savePlayer, openEnemy, closeEnemy, saveEnemy};
+  return { activeCampaign, players, enemies, playerById, saveCampaign, touchCampaign, createCampaign, switchCampaign, campaignScenes, renderCampaignSelector, renderTokenSelector, renderPlayers, renderEnemies, addToCombat, addEnemyToCombat, allToCombat, syncPlayer, longRest, undoLongRest, deleteCampaign, openPlayer, closePlayer, savePlayer, openEnemy, closeEnemy, enemySearch, openEnemyDocumentFilter, refreshEnemyDocuments, closeEnemyDocumentFilter, clearEnemyDocumentFilter, selectAllEnemyDocuments, saveEnemy};
 }
